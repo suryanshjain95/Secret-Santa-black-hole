@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HORIZON — Spacetime Dilation &amp; General Relativity Observatory</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23050609'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23000' stroke='%23f4a442' stroke-width='2.4'/%3E%3Cellipse cx='16' cy='16' rx='14' ry='3.6' fill='none' stroke='%23ffd28a' stroke-width='1.4' opacity='0.85'/%3E%3C/svg%3E" />
+<meta name="description" content="Explore gravitational and special relativistic time dilation through real-time ray-marched Schwarzschild black hole lensing, a 3D spacetime curvature well, Lorentz light-clocks, and an interactive Twin Paradox Minkowski diagram." />
+<style>
+  :root {
+    --bg: #050609;
+    --bg-elev: #0b0d13;
+    --surface: rgba(13, 16, 24, 0.72);
+    --surface-solid: #0d1018;
+    --border: rgba(255, 255, 255, 0.085);
+    --border-strong: rgba(255, 255, 255, 0.16);
+    --text: #eef1f7;
+    --muted: #8b95a8;
+    --dim: #5d6678;
+    --amber: #f4a442;
+    --amber-soft: rgba(244, 164, 66, 0.15);
+    --ice: #6ec4ff;
+    --ice-soft: rgba(110, 196, 255, 0.14);
+    --red: #e86b5c;
+    --green: #69d2a0;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --radius: 14px;
+    --radius-sm: 9px;
+    --max-w: 1240px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.55;
+  }
+
+  a { color: inherit; text-decoration: none; }
+  button, input, select { font-family: inherit; }
+
+  /* Subtle scroll bar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: #050609; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.24); }
+
+  /* Navigation */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 60;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    background: rgba(5, 6, 9, 0.56);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    transition: background 0.3s ease, border-color 0.3s ease;
+    user-select: none;
+  }
+  .nav.scrolled {
+    background: rgba(5, 6, 9, 0.86);
+    border-bottom-color: var(--border);
+  }
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #050609 42%, var(--amber) 54%, rgba(244,164,66,0.0) 76%);
+    box-shadow: 0 0 0 1px rgba(244,164,66,0.35);
+    flex-shrink: 0;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .nav-links a {
+    transition: color 0.2s ease;
+    position: relative;
+    padding: 4px 0;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: var(--text);
+  }
+  .nav-links a.active::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 1px;
+    background: var(--amber);
+  }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nav-ratio {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    color: var(--amber);
+    background: rgba(244, 164, 66, 0.08);
+    border: 1px solid rgba(244, 164, 66, 0.22);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .btn-icon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .btn-icon:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.09);
+  }
+  .btn-icon.on {
+    color: var(--amber);
+    border-color: rgba(244, 164, 66, 0.35);
+    background: rgba(244, 164, 66, 0.1);
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 680px;
+    max-height: 1080px;
+    overflow: hidden;
+    background: #030407;
+    user-select: none;
+    touch-action: pan-y;
+  }
+  #bh-canvas, #bh-fallback {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #bh-canvas:active, #bh-fallback:active { cursor: grabbing; }
+  .hero-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 48%, rgba(5,6,9,0) 44%, rgba(5,6,9,0.58) 100%),
+      linear-gradient(180deg, rgba(5,6,9,0.52) 0%, rgba(5,6,9,0) 20%, rgba(5,6,9,0) 64%, rgba(5,6,9,0.94) 100%);
+  }
+  .hero-copy {
+    position: absolute;
+    top: 94px;
+    left: 28px;
+    right: 28px;
+    max-width: 540px;
+    pointer-events: none;
+    z-index: 10;
+  }
+  .hero-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 12px;
+    opacity: 0.92;
+  }
+  .hero-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(2.4rem, 5.2vw, 4.35rem);
+    line-height: 1.03;
+    letter-spacing: -0.02em;
+    color: #f4f6fa;
+    text-shadow: 0 12px 36px rgba(0, 0, 0, 0.72);
+  }
+  .hero-sub {
+    margin: 14px 0 0;
+    font-size: clamp(0.92rem, 1.3vw, 1.04rem);
+    color: rgba(226, 232, 244, 0.78);
+    max-width: 440px;
+    line-height: 1.55;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+  }
+
+  /* Hero Corner Hint + Quality */
+  .hero-meta-tr {
+    position: absolute;
+    top: 86px;
+    right: 28px;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .chip-row {
+    display: inline-flex;
+    background: rgba(8, 10, 16, 0.65);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .chip-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-family: var(--mono);
+    padding: 4px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .chip-btn:hover { color: var(--text); }
+  .chip-btn.active {
+    background: rgba(255, 255, 255, 0.11);
+    color: var(--text);
+  }
+  .drag-hint {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: rgba(232, 237, 245, 0.56);
+    pointer-events: none;
+  }
+
+  /* Hero Bottom Observatory Dock */
+  .hero-dock {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    width: min(calc(100% - 32px), 1160px);
+    z-index: 14;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: center;
+    padding: 14px 18px;
+    border-radius: 16px;
+    background: rgba(8, 11, 17, 0.72);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+  }
+  .dock-clocks {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 18px;
+    border-right: 1px solid var(--border);
+  }
+  .mini-clock-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .mini-clock-svg {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .clock-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .clock-readout {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .clock-readout.amber { color: var(--amber); }
+  .clock-readout.ice { color: var(--ice); }
+  .dock-sliders {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .ctrl {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .ctrl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .ctrl-name {
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .ctrl-val {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* Custom Precision Sliders */
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 3px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.14);
+    outline: none;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid #090b10;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.35), 0 2px 8px rgba(0,0,0,0.6);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.16);
+    background: var(--amber);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 2px solid #090b10;
+    cursor: pointer;
+  }
+  input[type="range"].ice-slider::-webkit-slider-thumb:hover {
+    background: var(--ice);
+  }
+
+  .dock-stats {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    padding-left: 18px;
+    border-left: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .dock-stat-big {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--amber);
+    line-height: 1.1;
+  }
+  .dock-stat-sub {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+
+  /* Main Sections */
+  main {
+    position: relative;
+    z-index: 2;
+    background: var(--bg);
+  }
+  .section {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 96px 28px;
+    border-top: 1px solid rgba(255, 255, 255, 0.055);
+  }
+  .section-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px;
+    margin-bottom: 34px;
+  }
+  .sec-index {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 10px;
+  }
+  .sec-index.ice { color: var(--ice); }
+  .sec-title {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+  .sec-lead {
+    margin: 12px 0 0;
+    color: var(--muted);
+    max-width: 610px;
+    font-size: 0.98rem;
+  }
+  .eq-pill {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 10px;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+  }
+  .eq-pill span { color: var(--amber); }
+  .eq-pill.ice span { color: var(--ice); }
+
+  /* Panels */
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+  .lab-grid.twin {
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+  }
+  .stage-card {
+    position: relative;
+    background: linear-gradient(180deg, #0a0d14 0%, #07090e 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage-canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    flex: 1;
+    min-height: 360px;
+  }
+  .stage-canvas-wrap.tall {
+    height: 490px;
+  }
+  .stage-canvas-wrap canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .stage-overlay-label {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(232, 237, 245, 0.65);
+    pointer-events: none;
+    background: rgba(5, 6, 9, 0.55);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .stage-overlay-tr {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(5, 6, 9, 0.55);
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.06);
+    pointer-events: none;
+  }
+  .stage-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.015);
+  }
+
+  .side-panel {
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* Preset Buttons */
+  .preset-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .preset-btn {
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--muted);
+    font-size: 12px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .preset-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: rgba(255, 255, 255, 0.07);
+  }
+  .preset-btn.active {
+    color: var(--amber);
+    border-color: rgba(244, 164, 66, 0.42);
+    background: rgba(244, 164, 66, 0.1);
+  }
+  .preset-btn.ice.active {
+    color: var(--ice);
+    border-color: rgba(110, 196, 255, 0.42);
+    background: rgba(110, 196, 255, 0.1);
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    width: 100%;
+  }
+
+  /* Telemetry Readouts */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .metric {
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.024);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .metric-k {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .metric-v {
+    font-family: var(--mono);
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .metric-v.amber { color: var(--amber); }
+  .metric-v.ice { color: var(--ice); }
+  .metric-v.green { color: var(--green); }
+  .metric-v.red { color: var(--red); }
+  .metric-note {
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 3px;
+  }
+
+  .insight-box {
+    font-size: 13px;
+    color: #c2cad9;
+    line-height: 1.55;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: rgba(244, 164, 66, 0.055);
+    border: 1px solid rgba(244, 164, 66, 0.16);
+  }
+  .insight-box.ice {
+    background: rgba(110, 196, 255, 0.055);
+    border-color: rgba(110, 196, 255, 0.18);
+  }
+  .insight-box strong { color: var(--text); font-weight: 600; }
+
+  /* Dual Clock Strip inside cards */
+  .dual-clock-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .clock-tile {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.025);
+    border: 1px solid rgba(255, 255, 255, 0.065);
+  }
+
+  /* Velocity stacked dual animation */
+  .vel-stack {
+    display: grid;
+    grid-template-rows: 260px 210px;
+    gap: 1px;
+    background: var(--border);
+  }
+  .vel-pane {
+    position: relative;
+    background: #06080d;
+    overflow: hidden;
+  }
+  .vel-pane canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Energy Bar */
+  .energy-bar-track {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .energy-bar-fill {
+    height: 100%;
+    width: 10%;
+    background: linear-gradient(90deg, var(--ice), var(--amber));
+    border-radius: 99px;
+    transition: width 0.12s linear;
+  }
+
+  /* Transport buttons */
+  .transport {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+  }
+  .btn-primary {
+    border: none;
+    background: var(--text);
+    color: #07090d;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .btn-primary:hover { background: #ffffff; transform: translateY(-1px); }
+  .btn-secondary {
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.04);
+    color: var(--text);
+    font-size: 12px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .btn-secondary:hover { border-color: var(--border-strong); background: rgba(255,255,255,0.08); }
+
+  /* Reference Table & Formula Cards */
+  .formula-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 26px;
+  }
+  .formula-card {
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .formula-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .formula-math {
+    font-family: var(--serif);
+    font-size: 1.38rem;
+    color: var(--text);
+    padding: 12px 0;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    letter-spacing: 0.01em;
+  }
+  .formula-math em { font-style: italic; }
+  .formula-math .hi { color: var(--amber); }
+  .formula-math .hi-ice { color: var(--ice); }
+  .formula-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .table-wrap {
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 680px;
+    font-size: 13px;
+  }
+  thead th {
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+  }
+  tbody td {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.045);
+    color: #d4dceb;
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: rgba(255, 255, 255, 0.02); }
+  td.mono {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+  }
+  td.amber { color: var(--amber); }
+  td.ice { color: var(--ice); }
+  .badge-type {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .badge-type.gr { color: var(--amber); border-color: rgba(244,164,66,0.28); background: rgba(244,164,66,0.06); }
+  .badge-type.sr { color: var(--ice); border-color: rgba(110,196,255,0.28); background: rgba(110,196,255,0.06); }
+  .badge-type.both { color: var(--green); border-color: rgba(105,210,160,0.28); background: rgba(105,210,160,0.06); }
+
+  /* GPS Breakdown Bar */
+  .gps-card {
+    margin-top: 22px;
+    background: var(--surface-solid);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px 24px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 28px;
+    align-items: center;
+  }
+  .gps-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .gps-row {
+    display: grid;
+    grid-template-columns: 145px 1fr 92px;
+    gap: 12px;
+    align-items: center;
+    font-size: 12px;
+  }
+  .gps-track {
+    position: relative;
+    height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .gps-fill {
+    position: absolute;
+    top: 0; bottom: 0;
+    border-radius: 99px;
+  }
+
+  /* Footer */
+  footer {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 36px 28px 56px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--dim);
+  }
+  footer code {
+    font-family: var(--mono);
+    color: var(--muted);
+    background: rgba(255,255,255,0.04);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* Responsive */
+  @media (max-width: 1040px) {
+    .hero-dock {
+      grid-template-columns: 1fr;
+      gap: 14px;
+      padding: 14px 16px;
+    }
+    .dock-clocks {
+      padding-right: 0;
+      padding-bottom: 12px;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+      justify-content: space-between;
+    }
+    .dock-stats {
+      padding-left: 0;
+      padding-top: 10px;
+      border-left: none;
+      border-top: 1px solid var(--border);
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .lab-grid, .lab-grid.twin { grid-template-columns: 1fr; }
+    .formula-strip { grid-template-columns: 1fr; }
+    .gps-card { grid-template-columns: 1fr; }
+    .section-header { grid-template-columns: 1fr; }
+    .eq-pill { justify-self: start; }
+  }
+  @media (max-width: 780px) {
+    .nav-links { display: none; }
+    .nav { padding: 0 16px; }
+    .hero-copy { top: 76px; left: 16px; right: 16px; }
+    .hero-meta-tr { top: auto; bottom: 268px; right: 16px; display: none; }
+    .dock-sliders { grid-template-columns: 1fr; gap: 11px; }
+    .hero { min-height: 760px; }
+    .section { padding: 68px 16px; }
+    .stage-canvas-wrap { height: 340px; min-height: 300px; }
+    .vel-stack { grid-template-rows: 220px 190px; }
+    .gps-row { grid-template-columns: 110px 1fr 78px; }
+    .dual-clock-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav" id="navbar">
+  <a href="#top" class="nav-brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span>Horizon</span>
+  </a>
+  <nav class="nav-links" aria-label="Sections">
+    <a href="#top" class="active">Singularity</a>
+    <a href="#gravity-well">Gravity Well</a>
+    <a href="#velocity-lab">Velocity Lab</a>
+    <a href="#twin-paradox">Twin Paradox</a>
+    <a href="#reference">Field Guide</a>
+  </nav>
+  <div class="nav-actions">
+    <span class="nav-ratio" id="nav-tau">τ/t = 0.894</span>
+    <button type="button" class="btn-icon" id="audio-toggle" title="Toggle synthesized relativistic clock ticks">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path id="audio-wave" d="M15.5 8.5a5 5 0 0 1 0 7" opacity="0.4"></path>
+      </svg>
+      <span id="audio-label">Pulse Off</span>
+    </button>
+  </div>
+</header>
+
+<!-- ================= HERO: REAL-TIME WEBGL SCHWARZSCHILD BLACK HOLE ================= -->
+<section class="hero" id="top" aria-label="Interactive Schwarzschild black hole simulation">
+  <canvas id="bh-canvas"></canvas>
+  <canvas id="bh-fallback" style="display:none;"></canvas>
+  <div class="hero-vignette"></div>
+
+  <div class="hero-copy">
+    <div class="hero-eyebrow">General &amp; Special Relativity Observatory</div>
+    <h1 class="hero-title">Where time bends.</h1>
+    <p class="hero-sub">
+      Real-time null-geodesic ray tracing around a Schwarzschild black hole. Gravity curves light, shears the plasma disk, and stretches the interval between every tick of a clock.
+    </p>
+  </div>
+
+  <div class="hero-meta-tr">
+    <div class="chip-row" role="group" aria-label="Shader quality">
+      <button type="button" class="chip-btn" data-quality="lite">Lite</button>
+      <button type="button" class="chip-btn active" data-quality="balanced">Balanced</button>
+      <button type="button" class="chip-btn" data-quality="ultra">Ultra</button>
+    </div>
+    <div class="drag-hint">Drag to orbit · Scroll to zoom</div>
+  </div>
+
+  <div class="hero-dock">
+    <div class="dock-clocks">
+      <div class="mini-clock-wrap">
+        <svg class="mini-clock-svg" viewBox="0 0 48 48" aria-label="Distant observer clock">
+          <circle cx="24" cy="24" r="21" fill="rgba(255,255,255,0.025)" stroke="rgba(255,255,255,0.18)" stroke-width="1.2"/>
+          <g id="hero-ticks-far"></g>
+          <line id="hero-hand-far" x1="24" y1="24" x2="24" y2="7" stroke="#eef1f7" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="2.2" fill="#eef1f7"/>
+        </svg>
+        <div>
+          <div class="clock-label">Distant (∞)</div>
+          <div class="clock-readout" id="hero-time-far">00:00.0</div>
+        </div>
+      </div>
+      <div class="mini-clock-wrap">
+        <svg class="mini-clock-svg" viewBox="0 0 48 48" aria-label="Near-horizon observer clock">
+          <circle cx="24" cy="24" r="21" fill="rgba(244,164,66,0.05)" stroke="rgba(244,164,66,0.42)" stroke-width="1.2"/>
+          <g id="hero-ticks-near"></g>
+          <line id="hero-hand-near" x1="24" y1="24" x2="24" y2="7" stroke="#f4a442" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="24" cy="24" r="2.2" fill="#f4a442"/>
+        </svg>
+        <div>
+          <div class="clock-label">Local (r)</div>
+          <div class="clock-readout amber" id="hero-time-near">00:00.0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-sliders">
+      <label class="ctrl">
+        <span class="ctrl-head">
+          <span class="ctrl-name">Observer Radius</span>
+          <span class="ctrl-val" id="bh-dist-val">5.00 r<sub>s</sub></span>
+        </span>
+        <input type="range" id="bh-dist" min="1.12" max="16.0" step="0.02" value="5.0" />
+      </label>
+      <label class="ctrl">
+        <span class="ctrl-head">
+          <span class="ctrl-name">Accretion Flux</span>
+          <span class="ctrl-val" id="bh-flux-val">1.00×</span>
+        </span>
+        <input type="range" id="bh-flux" min="0.2" max="2.0" step="0.05" value="1.0" />
+      </label>
+      <label class="ctrl">
+        <span class="ctrl-head">
+          <span class="ctrl-name">Kerr Spin (a*)</span>
+          <span class="ctrl-val" id="bh-spin-val">0.82</span>
+        </span>
+        <input type="range" id="bh-spin" min="0.0" max="0.99" step="0.01" value="0.82" />
+      </label>
+    </div>
+
+    <div class="dock-stats">
+      <div class="dock-stat-big" id="bh-dilation-readout">0.894×</div>
+      <div class="dock-stat-sub" id="bh-redshift-readout">Redshift z = 0.118</div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <!-- ================= SECTION 1: 3D SPACETIME CURVATURE WELL ================= -->
+  <section class="section" id="gravity-well">
+    <div class="section-header">
+      <div>
+        <div class="sec-index">01 · Gravitational Time Dilation</div>
+        <h2 class="sec-title">Curvature as the shape of slower time</h2>
+        <p class="sec-lead">
+          Mass tells spacetime how to curve; curved spacetime slows proper time deeper in the potential well. Drag to rotate the Flamm paraboloid embedding and orbit the probe closer to the Schwarzschild radius.
+        </p>
+      </div>
+      <div class="eq-pill">dτ = dt · √(1 − <span>r<sub>s</sub> / r</span>)</div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="stage-card">
+        <div class="stage-canvas-wrap">
+          <canvas id="well-canvas"></canvas>
+          <div class="stage-overlay-label" id="well-preset-tag">Sgr A* · 4.15 × 10⁶ M☉</div>
+          <div class="stage-overlay-tr">Drag to rotate 3D well</div>
+        </div>
+        <div class="stage-foot">
+          <div class="preset-grid" id="well-presets">
+            <button type="button" class="preset-btn" data-preset="earth">Earth (GPS)</button>
+            <button type="button" class="preset-btn" data-preset="sun">Sun Surface</button>
+            <button type="button" class="preset-btn" data-preset="neutron">Neutron Star</button>
+            <button type="button" class="preset-btn active" data-preset="sgra">Sgr A*</button>
+            <button type="button" class="preset-btn" data-preset="miller">Horizon Edge</button>
+          </div>
+          <span class="ctrl-val" style="color:var(--muted); font-size:11px;">Yellow rays = bent photon geodesics</span>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="dual-clock-row">
+          <div class="clock-tile">
+            <svg class="mini-clock-svg" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="21" fill="rgba(255,255,255,0.02)" stroke="rgba(255,255,255,0.2)" stroke-width="1.2"/>
+              <line id="well-hand-far" x1="24" y1="24" x2="24" y2="7" stroke="#eef1f7" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="2.2" fill="#eef1f7"/>
+            </svg>
+            <div>
+              <div class="clock-label">Flat Space</div>
+              <div class="clock-readout" id="well-clock-far">0.00 s</div>
+            </div>
+          </div>
+          <div class="clock-tile">
+            <svg class="mini-clock-svg" viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="21" fill="rgba(244,164,66,0.05)" stroke="rgba(244,164,66,0.42)" stroke-width="1.2"/>
+              <line id="well-hand-probe" x1="24" y1="24" x2="24" y2="7" stroke="#f4a442" stroke-width="1.8" stroke-linecap="round"/>
+              <circle cx="24" cy="24" r="2.2" fill="#f4a442"/>
+            </svg>
+            <div>
+              <div class="clock-label">Probe Clock</div>
+              <div class="clock-readout amber" id="well-clock-probe">0.00 s</div>
+            </div>
+          </div>
+        </div>
+
+        <label class="ctrl">
+          <span class="ctrl-head">
+            <span class="ctrl-name">Probe Orbital Radius</span>
+            <span class="ctrl-val" id="well-r-val">3.20 r<sub>s</sub></span>
+          </span>
+          <input type="range" id="well-r-slider" min="1.03" max="12.0" step="0.01" value="3.20" />
+        </label>
+
+        <div class="divider"></div>
+
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-k">Clock Rate (dτ/dt)</div>
+            <div class="metric-v amber" id="well-rate">0.8292</div>
+            <div class="metric-note" id="well-rate-pct">17.1% slower than ∞</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Escape Velocity</div>
+            <div class="metric-v" id="well-vesc">0.559 c</div>
+            <div class="metric-note">√(2GM / r)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Gravitational Redshift</div>
+            <div class="metric-v red" id="well-z">z = 0.206</div>
+            <div class="metric-note">λ<sub>obs</sub> / λ<sub>emit</sub> − 1</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">1 Earth Year Locally</div>
+            <div class="metric-v" id="well-year">302.8 d</div>
+            <div class="metric-note" id="well-diff">−62.5 days drift</div>
+          </div>
+        </div>
+
+        <div class="insight-box" id="well-insight">
+          <strong>Photon sphere proximity:</strong> At <code>r = 1.5 r<sub>s</sub></code> light orbits in an unstable circle, and a local clock runs at just <strong>57.7%</strong> of distant cosmic time.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 2: SPECIAL RELATIVITY VELOCITY LAB ================= -->
+  <section class="section" id="velocity-lab">
+    <div class="section-header">
+      <div>
+        <div class="sec-index ice">02 · Special Relativity &amp; Lorentz Factor</div>
+        <h2 class="sec-title">Motion bends the path of light itself</h2>
+        <p class="sec-lead">
+          Because the speed of light <em>c</em> is invariant in every inertial frame, a photon bouncing inside a moving ship must trace a longer diagonal path—stretching time, contracting length, and beaming starlight forward into a cyan halo.
+        </p>
+      </div>
+      <div class="eq-pill ice">γ = 1 / √(1 − <span>v² / c²</span>)</div>
+    </div>
+
+    <div class="lab-grid">
+      <div class="stage-card">
+        <div class="vel-stack">
+          <div class="vel-pane">
+            <canvas id="starfield-canvas"></canvas>
+            <div class="stage-overlay-label">Relativistic Forward View · Aberration &amp; Doppler Shift</div>
+            <div class="stage-overlay-tr" id="doppler-tag">Ahead: λ × 1.00</div>
+          </div>
+          <div class="vel-pane">
+            <canvas id="lightclock-canvas"></canvas>
+            <div class="stage-overlay-label">Synchronized Light-Clock Chambers (Stationary vs. Moving)</div>
+            <div class="stage-overlay-tr" id="length-tag">Ship Length: 100.0% L₀</div>
+          </div>
+        </div>
+        <div class="stage-foot">
+          <div class="preset-grid" id="vel-presets">
+            <button type="button" class="preset-btn ice" data-v="0.0">Rest</button>
+            <button type="button" class="preset-btn ice" data-v="0.50">0.50c</button>
+            <button type="button" class="preset-btn ice active" data-v="0.80">0.80c</button>
+            <button type="button" class="preset-btn ice" data-v="0.8660254">0.866c (γ=2)</button>
+            <button type="button" class="preset-btn ice" data-v="0.95">0.95c</button>
+            <button type="button" class="preset-btn ice" data-v="0.99">0.99c</button>
+            <button type="button" class="preset-btn ice" data-v="0.997">0.997c</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <label class="ctrl">
+          <span class="ctrl-head">
+            <span class="ctrl-name">Relative Velocity (β = v / c)</span>
+            <span class="ctrl-val" id="vel-val" style="color:var(--ice);">0.800 c</span>
+          </span>
+          <input type="range" class="ice-slider" id="vel-slider" min="0.0" max="0.997" step="0.001" value="0.800" />
+        </label>
+
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-k">Lorentz Factor (γ)</div>
+            <div class="metric-v ice" id="vel-gamma">1.667×</div>
+            <div class="metric-note">Time stretches by γ</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Ship Clock Rate</div>
+            <div class="metric-v" id="vel-rate">0.600×</div>
+            <div class="metric-note">1/γ of Earth time</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Length Contraction</div>
+            <div class="metric-v" id="vel-length">60.0%</div>
+            <div class="metric-note">L = L₀ / γ along v</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Velocity (km/s)</div>
+            <div class="metric-v" id="vel-kms">239,834</div>
+            <div class="metric-note">c = 299,792 km/s</div>
+          </div>
+        </div>
+
+        <div>
+          <div class="ctrl-head" style="margin-bottom:7px;">
+            <span class="ctrl-name">Kinetic Energy (γ − 1)mc²</span>
+            <span class="ctrl-val" id="vel-ke">0.667 mc²</span>
+          </div>
+          <div class="energy-bar-track">
+            <div class="energy-bar-fill" id="vel-ke-bar"></div>
+          </div>
+          <div class="metric-note" style="margin-top:6px;">
+            As v approaches c, energy required diverges asymptotically to infinity.
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="insight-box ice" id="vel-insight">
+          At <strong>0.800c</strong>, the moving photon travels <strong>1.67×</strong> farther between mirrors from Earth's perspective. Ten years on Earth feel like just <strong>6.00 years</strong> aboard the ship.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 3: TWIN PARADOX MINKOWSKI DIAGRAM ================= -->
+  <section class="section" id="twin-paradox">
+    <div class="section-header">
+      <div>
+        <div class="sec-index">03 · The Twin Paradox</div>
+        <h2 class="sec-title">Breaking symmetry in spacetime</h2>
+        <p class="sec-lead">
+          Each twin sees the other's clock tick slowly while coasting—so why does the traveler return younger? Watch the tilted <em>planes of simultaneity</em> sweep across years of Earth's future during the turnaround acceleration.
+        </p>
+      </div>
+      <div class="eq-pill">s² = c²t² − <span>x²</span></div>
+    </div>
+
+    <div class="lab-grid twin">
+      <div class="stage-card">
+        <div class="stage-canvas-wrap tall">
+          <canvas id="minkowski-canvas"></canvas>
+          <div class="stage-overlay-label">Minkowski Spacetime Diagram (x vs. ct)</div>
+          <div class="stage-overlay-tr" id="twin-phase-tag">Outbound Cruise</div>
+        </div>
+        <div class="stage-foot">
+          <div class="transport">
+            <button type="button" class="btn-primary" id="twin-play">Pause</button>
+            <button type="button" class="btn-secondary" id="twin-reset">Restart</button>
+            <input type="range" id="twin-scrub" min="0" max="1" step="0.001" value="0.0" style="flex:1; margin:0 6px;" aria-label="Scrub mission timeline" />
+            <span class="ctrl-val" id="twin-pct">0%</span>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-k">Earth Twin Age</div>
+            <div class="metric-v" id="twin-age-earth">25.00 yrs</div>
+            <div class="metric-note" id="twin-elapsed-earth">+0.00 yrs elapsed</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Traveler Twin Age</div>
+            <div class="metric-v amber" id="twin-age-ship">25.00 yrs</div>
+            <div class="metric-note" id="twin-elapsed-ship">+0.00 yrs elapsed</div>
+          </div>
+        </div>
+
+        <label class="ctrl">
+          <span class="ctrl-head">
+            <span class="ctrl-name">Cruise Speed (v / c)</span>
+            <span class="ctrl-val" id="twin-v-val">0.80 c</span>
+          </span>
+          <input type="range" id="twin-v" min="0.20" max="0.96" step="0.01" value="0.80" />
+        </label>
+
+        <label class="ctrl">
+          <span class="ctrl-head">
+            <span class="ctrl-name">Destination Distance</span>
+            <span class="ctrl-val" id="twin-d-val">4.0 ly</span>
+          </span>
+          <input type="range" id="twin-d" min="2.0" max="10.0" step="0.5" value="4.0" />
+        </label>
+
+        <div class="divider"></div>
+
+        <div class="metric-grid">
+          <div class="metric">
+            <div class="metric-k">Total Earth Time</div>
+            <div class="metric-v" id="twin-total-earth">10.00 yrs</div>
+            <div class="metric-note">2 × D / v</div>
+          </div>
+          <div class="metric">
+            <div class="metric-k">Age Gap on Return</div>
+            <div class="metric-v green" id="twin-gap">4.00 yrs</div>
+            <div class="metric-note">Traveler is younger</div>
+          </div>
+        </div>
+
+        <div class="insight-box">
+          <strong>Legend:</strong> <span style="color:var(--ice);">Cyan dashed line</span> = ship's instantaneous "Now" slice (plane of simultaneity). Faint amber &amp; white diagonals = annual radio pulses exchanged between twins.
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ================= SECTION 4: FIELD GUIDE & GPS ================= -->
+  <section class="section" id="reference">
+    <div class="section-header">
+      <div>
+        <div class="sec-index">04 · Real-World Relativity</div>
+        <h2 class="sec-title">Where dilation already shapes reality</h2>
+        <p class="sec-lead">
+          Time dilation is not confined to sci-fi ships or black holes. Every satellite navigation fix, high-altitude atomic clock, and cosmic-ray muon confirms Einstein's equations to parts per trillion.
+        </p>
+      </div>
+    </div>
+
+    <div class="formula-strip">
+      <div class="formula-card">
+        <div class="formula-tag">Special Relativity · Kinematic</div>
+        <div class="formula-math">Δ<em>t</em> = Δ<em>τ</em> / √(1 − <span class="hi-ice"><em>v</em>²/<em>c</em>²</span>)</div>
+        <p class="formula-desc">Moving clocks run slow relative to an inertial observer by the Lorentz factor γ. Verified by particle accelerators and Hafele–Keating atomic clocks.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-tag">General Relativity · Schwarzschild</div>
+        <div class="formula-math">Δ<em>τ</em> = Δ<em>t</em> · √(1 − <span class="hi">2<em>GM</em>/<em>rc</em>²</span>)</div>
+        <p class="formula-desc">Clocks deeper inside a gravitational well accumulate less proper time than clocks far away, reaching zero rate at the event horizon <em>r<sub>s</sub> = 2GM/c²</em>.</p>
+      </div>
+      <div class="formula-card">
+        <div class="formula-tag">Combined Circular Orbit</div>
+        <div class="formula-math">d<em>τ</em>/d<em>t</em> = √(1 − <span class="hi">3<em>GM</em>/<em>rc</em>²</span>)</div>
+        <p class="formula-desc">For a circular orbit in Schwarzschild spacetime, gravitational redshift contributes 2GM/rc² while orbital velocity adds GM/rc²—producing an exact factor of 3/2.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Physical System</th>
+            <th>Regime</th>
+            <th>Key Parameter</th>
+            <th>Clock Drift vs. Earth</th>
+            <th>Observable Effect</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Commercial Airliner</strong></td>
+            <td><span class="badge-type both">GR + SR</span></td>
+            <td class="mono">10 km alt · 900 km/h</td>
+            <td class="mono amber">+40 ns / day</td>
+            <td>Hafele–Keating (1971) confirmed both directions</td>
+          </tr>
+          <tr>
+            <td><strong>ISS (Low Earth Orbit)</strong></td>
+            <td><span class="badge-type both">GR + SR</span></td>
+            <td class="mono">408 km · 7.66 km/s</td>
+            <td class="mono ice">−25.6 μs / day</td>
+            <td>Velocity wins over altitude; astronauts age ~10 ms/yr less</td>
+          </tr>
+          <tr>
+            <td><strong>GPS Satellite Constellation</strong></td>
+            <td><span class="badge-type both">GR + SR</span></td>
+            <td class="mono">20,200 km · 3.87 km/s</td>
+            <td class="mono amber">+38.57 μs / day</td>
+            <td>Without correction: ~11.5 km navigational drift daily</td>
+          </tr>
+          <tr>
+            <td><strong>Atmospheric Cosmic Muons</strong></td>
+            <td><span class="badge-type sr">Special</span></td>
+            <td class="mono">v ≈ 0.998c (γ ≈ 15.8)</td>
+            <td class="mono ice">15.8× longer life</td>
+            <td>2.2 μs half-life stretched to 35 μs, reaching sea level</td>
+          </tr>
+          <tr>
+            <td><strong>Neutron Star Surface</strong></td>
+            <td><span class="badge-type gr">General</span></td>
+            <td class="mono">1.4 M☉ · r ≈ 12 km</td>
+            <td class="mono amber">~0.81× (19% slow)</td>
+            <td>Strong surface redshift measurable in X-ray spectra</td>
+          </tr>
+          <tr>
+            <td><strong>Sgr A* Photon Sphere</strong></td>
+            <td><span class="badge-type gr">General</span></td>
+            <td class="mono">r = 1.5 r<sub>s</sub></td>
+            <td class="mono amber">0.577× (42% slow)</td>
+            <td>Unstable circular photon orbits form the bright ring</td>
+          </tr>
+          <tr>
+            <td><strong>LHC Protons (6.8 TeV)</strong></td>
+            <td><span class="badge-type sr">Special</span></td>
+            <td class="mono">0.999999991c (γ ≈ 7,250)</td>
+            <td class="mono ice">0.000138× rate</td>
+            <td>1 Earth year feels like ~72 minutes in proton frame</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="gps-card">
+      <div>
+        <div class="sec-index" style="margin-bottom:8px;">GPS Relativity Budget</div>
+        <h3 style="margin:0 0 8px; font-family:var(--serif); font-weight:400; font-size:1.5rem;">Why your phone knows where you are</h3>
+        <p style="margin:0; font-size:13.5px; color:var(--muted);">
+          GPS atomic clocks are pre-tuned slightly slow on Earth (10.22999999543 MHz instead of 10.23 MHz) so they tick at the exact right pace once placed in orbit.
+        </p>
+      </div>
+      <div class="gps-bars">
+        <div class="gps-row">
+          <span style="color:var(--muted);">General Relativity</span>
+          <div class="gps-track">
+            <div class="gps-fill" style="left:20%; width:74%; background:var(--amber);"></div>
+          </div>
+          <span class="mono amber" style="text-align:right;">+45.7 μs/d</span>
+        </div>
+        <div class="gps-row">
+          <span style="color:var(--muted);">Special Relativity</span>
+          <div class="gps-track">
+            <div class="gps-fill" style="left:8%; width:12%; background:var(--ice);"></div>
+          </div>
+          <span class="mono ice" style="text-align:right;">−7.2 μs/d</span>
+        </div>
+        <div class="gps-row">
+          <span style="color:var(--text); font-weight:600;">Net Daily Offset</span>
+          <div class="gps-track">
+            <div class="gps-fill" style="left:20%; width:62%; background:var(--green);"></div>
+          </div>
+          <span class="mono" style="text-align:right; color:var(--green);">+38.5 μs/d</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <strong>HORIZON</strong> — Single-file self-contained relativity simulation (zero external assets or libraries).
+  </div>
+  <div>
+    Exact Schwarzschild null-geodesic integration: <code>a = −1.5 r<sub>s</sub> |h|² r / |r|⁵</code>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     SHARED UTILITIES & CLOCK DIAL TICKS
+     ========================================================= */
+  const C_KMS = 299792.458;
+
+  function buildClockTicks(groupId) {
+    const g = document.getElementById(groupId);
+    if (!g) return;
+    const ns = 'http://www.w3.org/2000/svg';
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const r1 = i % 3 === 0 ? 16.5 : 18.2;
+      const r2 = 20.3;
+      const line = document.createElementNS(ns, 'line');
+      line.setAttribute('x1', (24 + Math.sin(a) * r1).toFixed(2));
+      line.setAttribute('y1', (24 - Math.cos(a) * r1).toFixed(2));
+      line.setAttribute('x2', (24 + Math.sin(a) * r2).toFixed(2));
+      line.setAttribute('y2', (24 - Math.cos(a) * r2).toFixed(2));
+      line.setAttribute('stroke', i % 3 === 0 ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.18)');
+      line.setAttribute('stroke-width', i % 3 === 0 ? '1.3' : '0.9');
+      g.appendChild(line);
+    }
+  }
+  buildClockTicks('hero-ticks-far');
+  buildClockTicks('hero-ticks-near');
+
+  function setClockHand(id, seconds, radius = 16.5) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const angle = (seconds % 12) / 12 * Math.PI * 2; // 1 full rev per 12s for clear visual comparison
+    el.setAttribute('x2', (24 + Math.sin(angle) * radius).toFixed(2));
+    el.setAttribute('y2', (24 - Math.cos(angle) * radius).toFixed(2));
+  }
+
+  function formatMMSS(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${s.toFixed(1).padStart(4, '0')}`;
+  }
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  // Navbar scroll state + active link spy
+  const navbar = document.getElementById('navbar');
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+  const sections = navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    navbar.classList.toggle('scrolled', y > 32);
+    let current = sections[0];
+    for (const s of sections) {
+      if (s.getBoundingClientRect().top <= 160) current = s;
+    }
+    navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + current.id));
+  }, { passive: true });
+
+  /* =========================================================
+     OPTIONAL WEB AUDIO RELATIVISTIC TICK SYNTHESIZER
+     ========================================================= */
+  let audioCtx = null;
+  let audioEnabled = false;
+  let lastFarTick = -1;
+  let lastNearTick = -1;
+
+  const audioBtn = document.getElementById('audio-toggle');
+  const audioLabel = document.getElementById('audio-label');
+  const audioWave = document.getElementById('audio-wave');
+
+  audioBtn.addEventListener('click', () => {
+    audioEnabled = !audioEnabled;
+    audioBtn.classList.toggle('on', audioEnabled);
+    audioLabel.textContent = audioEnabled ? 'Pulse On' : 'Pulse Off';
+    audioWave.setAttribute('opacity', audioEnabled ? '1' : '0.4');
+    if (audioEnabled) {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+  });
+
+  function playTick(freq, gainAmt, dur = 0.045) {
+    if (!audioEnabled || !audioCtx || audioCtx.state !== 'running') return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.65, now + dur);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(gainAmt, now + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    osc.connect(g);
+    g.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + dur + 0.01);
+  }
+
+  /* =========================================================
+     STATE SHARED ACROSS HERO
+     ========================================================= */
+  const bhState = {
+    dist: 5.0,       // observer distance in r_s
+    flux: 1.0,       // accretion brightness
+    spin: 0.82,      // visual Kerr spin pulling ISCO inward + asymmetry
+    yaw: 0.36,
+    pitch: 0.145,    // dramatic slight tilt above the accretion disk plane
+    targetYaw: 0.36,
+    targetPitch: 0.145,
+    targetDist: 5.0,
+    farTime: 0,
+    nearTime: 0,
+    quality: 'balanced',
+    inView: true
+  };
+
+  const bhDistSlider = document.getElementById('bh-dist');
+  const bhFluxSlider = document.getElementById('bh-flux');
+  const bhSpinSlider = document.getElementById('bh-spin');
+  const bhDistVal = document.getElementById('bh-dist-val');
+  const bhFluxVal = document.getElementById('bh-flux-val');
+  const bhSpinVal = document.getElementById('bh-spin-val');
+  const bhDilationReadout = document.getElementById('bh-dilation-readout');
+  const bhRedshiftReadout = document.getElementById('bh-redshift-readout');
+  const navTau = document.getElementById('nav-tau');
+
+  function updateBHReadouts() {
+    const r = clamp(bhState.dist, 1.001, 20);
+    const factor = Math.sqrt(Math.max(0.001, 1 - 1 / r));
+    const z = (1 / factor) - 1;
+    bhDistVal.innerHTML = `${r.toFixed(2)} r<sub>s</sub>`;
+    bhFluxVal.textContent = `${bhState.flux.toFixed(2)}×`;
+    bhSpinVal.textContent = bhState.spin.toFixed(2);
+    bhDilationReadout.textContent = `${factor.toFixed(3)}×`;
+    bhRedshiftReadout.textContent = `Redshift z = ${z.toFixed(3)}`;
+    navTau.textContent = `τ/t = ${factor.toFixed(3)}`;
+    return factor;
+  }
+
+  bhDistSlider.addEventListener('input', () => {
+    bhState.dist = parseFloat(bhDistSlider.value);
+    bhState.targetDist = bhState.dist;
+    updateBHReadouts();
+  });
+  bhFluxSlider.addEventListener('input', () => {
+    bhState.flux = parseFloat(bhFluxSlider.value);
+    updateBHReadouts();
+  });
+  bhSpinSlider.addEventListener('input', () => {
+    bhState.spin = parseFloat(bhSpinSlider.value);
+    updateBHReadouts();
+  });
+
+  document.querySelectorAll('[data-quality]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-quality]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      bhState.quality = btn.dataset.quality;
+      resizeBH();
+    });
+  });
+
+  /* =========================================================
+     HERO SIMULATION: WEBGL SCHWARZSCHILD NULL-GEODESIC SHADER
+     ========================================================= */
+  const bhCanvas = document.getElementById('bh-canvas');
+  const bhFallback = document.getElementById('bh-fallback');
+  let gl = null;
+  let bhProgram = null;
+  let bhUniforms = null;
+  let useFallbackBH = false;
+
+  const VERT_SRC = `
+    attribute vec2 aPos;
+    void main() {
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+  // Exact Schwarzschild null geodesic acceleration in Cartesian coordinates:
+  // a = -1.5 * rs * |h|^2 * pos / |r|^5  (photon sphere at 1.5 rs, shadow b_crit = 2.598 rs)
+  // Volumetric multi-band relativistic accretion disk with Keplerian shear, Doppler beaming,
+  // gravitational redshift, and lensed background Milky Way + starfield.
+  const FRAG_SRC = `
+    precision highp float;
+
+    uniform vec2 uRes;
+    uniform float uTime;
+    uniform vec3 uCamPos;
+    uniform mat3 uCamMat;
+    uniform float uFlux;
+    uniform float uSpin;
+    uniform float uSteps;
+
+    const float RS = 1.0;
+
+    float hash21(vec2 p) {
+      p = fract(p * vec2(123.34, 456.21));
+      p += dot(p, p + 45.32);
+      return fract(p.x * p.y);
+    }
+
+    float hash31(vec3 p) {
+      p = fract(p * 0.1031);
+      p += dot(p, p.zyx + 31.32);
+      return fract((p.x + p.y) * p.z);
+    }
+
+    float vnoise2(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      f = f * f * (3.0 - 2.0 * f);
+      float a = hash21(i);
+      float b = hash21(i + vec2(1.0, 0.0));
+      float c = hash21(i + vec2(0.0, 1.0));
+      float d = hash21(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    float fbm2(vec2 p) {
+      float v = 0.0;
+      float amp = 0.5;
+      mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+      for (int i = 0; i < 4; i++) {
+        v += amp * vnoise2(p);
+        p = rot * p * 2.03 + vec2(17.1, 31.7);
+        amp *= 0.5;
+      }
+      return v;
+    }
+
+    // Physically inspired blackbody ramp (crimson -> amber -> incandescent gold -> ice white)
+    vec3 blackbody(float temp) {
+      float t = clamp(temp, 0.0, 2.2);
+      vec3 col = mix(vec3(0.14, 0.015, 0.004), vec3(0.92, 0.28, 0.055), smoothstep(0.0, 0.42, t));
+      col = mix(col, vec3(1.0, 0.64, 0.24), smoothstep(0.30, 0.88, t));
+      col = mix(col, vec3(1.0, 0.90, 0.72), smoothstep(0.78, 1.38, t));
+      col = mix(col, vec3(0.76, 0.89, 1.0), smoothstep(1.30, 2.15, t));
+      return col;
+    }
+
+    // Procedural deep-space starfield + subtle galactic dust plane
+    vec3 starfield(vec3 dir) {
+      vec3 d = normalize(dir);
+      float galY = dot(d, normalize(vec3(0.35, 0.82, -0.45)));
+      float band = exp(-galY * galY * 10.5);
+      float dusty = fbm2(vec2(atan(d.z, d.x) * 2.1, galY * 6.5 + 2.4));
+      float dustRift = smoothstep(0.36, 0.66, vnoise2(vec2(atan(d.z, d.x) * 5.2 + 1.4, galY * 14.0)));
+      vec3 bg = vec3(0.007, 0.010, 0.018);
+      vec3 galCol = mix(vec3(0.075, 0.105, 0.18), vec3(0.18, 0.13, 0.09), dusty);
+      bg += galCol * band * (0.42 + 0.55 * dusty) * (1.0 - 0.55 * dustRift * exp(-galY * galY * 28.0));
+
+      vec3 starCol = vec3(0.0);
+      for (int layer = 0; layer < 2; layer++) {
+        float scale = layer == 0 ? 135.0 : 255.0;
+        vec3 sp = d * scale;
+        vec3 cell = floor(sp);
+        vec3 f = fract(sp) - 0.5;
+        float h = hash31(cell + float(layer) * 53.7);
+        float thresh = layer == 0 ? 0.964 : 0.976;
+        if (h > thresh) {
+          vec3 offs = (vec3(
+            hash31(cell + 1.1),
+            hash31(cell + 2.7),
+            hash31(cell + 4.3)
+          ) - 0.5) * 0.60;
+          float dist = length(f - offs);
+          float bright = max((h - thresh) / (1.0 - thresh), 0.0001);
+          bright = pow(bright, 2.0);
+          float point = exp(-dist * dist * (layer == 0 ? 50.0 : 86.0));
+          float temp = hash31(cell + 9.4);
+          vec3 c = mix(vec3(1.0, 0.78, 0.58), vec3(0.76, 0.89, 1.0), temp);
+          starCol += c * point * bright * (layer == 0 ? 2.5 : 1.4) * (1.0 + 0.35 * band);
+        }
+      }
+      return bg + starCol;
+    }
+
+    // Relativistic accretion disk plasma density & beamed blackbody emission
+    vec4 evalDisk(vec3 p, vec3 rd, float rInner, float rOuter) {
+      float r = length(p.xz);
+      if (r < rInner || r > rOuter) return vec4(0.0);
+
+      float u = clamp((r - rInner) / (rOuter - rInner), 0.0001, 1.0);
+      float thickness = mix(0.045, 0.30, pow(u, 0.85)) * (1.0 + 0.14 * uSpin);
+      float yRatio = p.y / max(0.02, thickness);
+      if (abs(yRatio) > 2.6) return vec4(0.0);
+      float vFade = exp(-yRatio * yRatio);
+
+      float angle = atan(p.z, p.x);
+      // Differential Keplerian shear rotates inner plasma much faster
+      float omega = 1.65 / pow(max(r, 0.9), 1.38);
+      float swirl = angle + uTime * omega * 0.45 + log(r + 0.25) * (4.6 + 2.6 * uSpin);
+
+      // Smooth spiral plasma filaments (no harsh concentric ring banding)
+      vec2 uv1 = vec2(swirl * 1.15, r * 1.05 - uTime * 0.035);
+      vec2 uv2 = vec2(swirl * 2.35 + 1.9, r * 2.25 + uTime * 0.018);
+      float f1 = fbm2(uv1);
+      float f2 = fbm2(uv2);
+      float streaks = 0.86 + 0.14 * sin(r * 5.2 + f1 * 6.5 - uTime * 0.25);
+      float filaments = smoothstep(0.22, 0.90, f1 * 0.62 + f2 * 0.48) * streaks;
+
+      float innerFade = smoothstep(0.0, 0.06, u);
+      float outerFade = pow(max(1.0 - smoothstep(0.10, 1.0, u), 0.0001), 1.65);
+      float density = innerFade * outerFade * vFade * (0.18 + 1.15 * filaments);
+
+      // Relativistic Doppler beaming & gravitational redshift
+      vec3 tangent = normalize(vec3(-p.z, 0.0, p.x));
+      float beta = clamp(sqrt(0.5 * RS / max(r, 0.65 * RS)) * (0.90 + 0.30 * uSpin), 0.0, 0.76);
+      float gamma = inversesqrt(max(0.06, 1.0 - beta * beta));
+      float cosTheta = dot(tangent, -rd);
+      float doppler = 1.0 / (gamma * (1.0 - beta * cosTheta));
+      float gravRed = sqrt(clamp(1.0 - RS / max(r, RS * 1.03), 0.08, 1.0));
+      float gShift = clamp(doppler * gravRed, 0.22, 1.95);
+
+      float baseTemp = mix(1.32, 0.22, pow(u, 0.68));
+      float apparentTemp = baseTemp * pow(gShift, 0.92) * (0.72 + 0.48 * filaments);
+
+      // Balanced beaming preserves glowing plasma texture even on the approaching side
+      float beaming = pow(clamp(gShift, 0.42, 1.65), 1.95);
+      vec3 col = blackbody(apparentTemp) * beaming * uFlux * (0.68 + 0.95 * exp(-u * 4.8));
+
+      // Crisp incandescent inner ISCO plasma edge
+      float iscoD = (r - rInner) / 0.22;
+      float iscoGlow = exp(-iscoD * iscoD) * (0.75 + 0.55 * vFade);
+      col += blackbody(1.25 * gShift) * iscoGlow * beaming * 0.48 * uFlux;
+
+      return vec4(col * density, density * 0.55);
+    }
+
+    vec3 acesFilm(vec3 x) {
+      float a = 2.51;
+      float b = 0.03;
+      float c = 2.43;
+      float d = 0.59;
+      float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    void main() {
+      vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+      float fov = 0.86;
+      vec3 rd = normalize(uCamMat * vec3(uv * fov, -1.0));
+      vec3 pos = uCamPos;
+
+      // Conserved angular momentum h = r x v for exact Schwarzschild null geodesics
+      vec3 hVec = cross(pos, rd);
+      float h2 = dot(hVec, hVec);
+
+      float rInner = mix(2.45, 1.56, uSpin) * RS;
+      float rOuter = mix(8.6, 10.2, uSpin) * RS;
+
+      // Zero starting-position jitter keeps the event horizon silhouette razor-sharp
+      float jitter = hash21(gl_FragCoord.xy) - 0.5;
+
+      vec3 accumCol = vec3(0.0);
+      float trans = 1.0;
+      float minR = 999.0;
+      float totalBend = 0.0;
+      bool hitHorizon = false;
+
+      float maxSteps = uSteps;
+      for (int i = 0; i < 120; i++) {
+        if (float(i) >= maxSteps) break;
+
+        float r2 = dot(pos, pos);
+        float r = sqrt(r2);
+        minR = min(minR, r);
+
+        if (r <= RS * 1.015) {
+          hitHorizon = true;
+          break;
+        }
+        if (r > 42.0 && dot(pos, rd) > 0.0) {
+          break;
+        }
+
+        // Fast adaptive step: large in empty space, razor-tight near horizon & disk plane
+        float planeDist = abs(pos.y);
+        float stepSize = clamp((r - 0.90 * RS) * 0.145, 0.042, 1.45);
+        if (r > rInner * 0.72 && r < rOuter * 1.08 && planeDist < 1.35) {
+          stepSize = min(stepSize, max(0.052, planeDist * 0.36 + 0.048));
+        }
+
+        // Exact Schwarzschild RK2 midpoint geodesic integration
+        vec3 acc1 = -1.5 * RS * h2 * pos / (r2 * r2 * r);
+        vec3 midPos = pos + rd * (0.5 * stepSize) + acc1 * (0.125 * stepSize * stepSize);
+        float mr2 = dot(midPos, midPos);
+        float mr = sqrt(mr2);
+        vec3 acc2 = -1.5 * RS * h2 * midPos / (mr2 * mr2 * mr);
+
+        vec3 nextRd = normalize(rd + acc2 * stepSize);
+        vec3 nextPos = pos + normalize(rd + 0.5 * acc2 * stepSize) * stepSize;
+        totalBend += length(nextRd - rd);
+
+        // Early-out skips fBM completely outside the thin plasma slab
+        vec3 sampleP = mix(pos, nextPos, clamp(0.5 + jitter * 0.35, 0.15, 0.85));
+        if (abs(sampleP.y) < 0.85) {
+          vec4 dSample = evalDisk(sampleP, rd, rInner, rOuter);
+          if (dSample.a > 0.0) {
+            float optical = clamp(dSample.a * stepSize * 1.85, 0.0, 0.88);
+            accumCol += trans * dSample.rgb * stepSize * 1.72;
+            trans *= (1.0 - optical);
+          }
+        }
+
+        // Smooth analytical plane crossing captures razor-thin secondary lensed images
+        if (pos.y * nextPos.y <= 0.0 && abs(pos.y - nextPos.y) > 1e-5) {
+          float frac = abs(pos.y) / (abs(pos.y) + abs(nextPos.y));
+          vec3 crossP = mix(pos, nextPos, frac);
+          vec4 cSample = evalDisk(crossP, rd, rInner, rOuter);
+          if (cSample.a > 0.0) {
+            accumCol += trans * cSample.rgb * 0.28;
+            trans *= clamp(1.0 - cSample.a * 0.42, 0.14, 1.0);
+          }
+        }
+
+        pos = nextPos;
+        rd = nextRd;
+
+        if (trans < 0.015) break;
+      }
+
+      // Razor-thin true photon ring strictly for deeply deflected rays (totalBend > 2.0 rad)
+      if (!hitHorizon) {
+        float bendGate = smoothstep(1.95, 3.05, totalBend);
+        float ringD = (minR - 1.50 * RS) / 0.085;
+        float photonRing = exp(-ringD * ringD) * bendGate;
+        accumCol += trans * vec3(1.0, 0.82, 0.52) * photonRing * 0.65 * uFlux;
+        accumCol += trans * starfield(rd);
+      }
+
+      // Gentle optical glow around strongly deflected rays behind the disk
+      float halo = exp(-max(0.0, minR - 1.55) * 0.95) * smoothstep(0.65, 1.8, totalBend) * 0.095 * uFlux;
+      accumCol += vec3(0.95, 0.56, 0.22) * halo * (hitHorizon ? 0.15 : 1.0);
+
+      // Filmic tone mapping + gamma + anti-banding dither
+      vec3 finalCol = acesFilm(accumCol * 0.86);
+      finalCol = pow(max(finalCol, vec3(0.0001)), vec3(1.0 / 2.18));
+      float dither = (hash21(gl_FragCoord.xy) - 0.5) * 0.006;
+      finalCol = clamp(finalCol + dither, 0.0, 1.0);
+
+      gl_FragColor = vec4(finalCol, 1.0);
+    }
+  `;
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.warn('Shader compile error:', gl.getShaderInfoLog(sh));
+      return null;
+    }
+    return sh;
+  }
+
+  function initWebGLBH() {
+    try {
+      gl = bhCanvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' })
+        || bhCanvas.getContext('experimental-webgl');
+      if (!gl) throw new Error('No WebGL');
+
+      const vs = compileShader(gl.VERTEX_SHADER, VERT_SRC);
+      const fs = compileShader(gl.FRAGMENT_SHADER, FRAG_SRC);
+      if (!vs || !fs) throw new Error('Shader failed');
+
+      bhProgram = gl.createProgram();
+      gl.attachShader(bhProgram, vs);
+      gl.attachShader(bhProgram, fs);
+      gl.linkProgram(bhProgram);
+      if (!gl.getProgramParameter(bhProgram, gl.LINK_STATUS)) {
+        throw new Error(gl.getProgramInfoLog(bhProgram));
+      }
+
+      gl.useProgram(bhProgram);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(bhProgram, 'aPos');
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      bhUniforms = {
+        uRes: gl.getUniformLocation(bhProgram, 'uRes'),
+        uTime: gl.getUniformLocation(bhProgram, 'uTime'),
+        uCamPos: gl.getUniformLocation(bhProgram, 'uCamPos'),
+        uCamMat: gl.getUniformLocation(bhProgram, 'uCamMat'),
+        uFlux: gl.getUniformLocation(bhProgram, 'uFlux'),
+        uSpin: gl.getUniformLocation(bhProgram, 'uSpin'),
+        uSteps: gl.getUniformLocation(bhProgram, 'uSteps')
+      };
+    } catch (e) {
+      useFallbackBH = true;
+      bhCanvas.style.display = 'none';
+      bhFallback.style.display = 'block';
+    }
+  }
+
+  function resizeBH() {
+    const hero = document.getElementById('top');
+    const w = hero.clientWidth;
+    const h = hero.clientHeight;
+    if (useFallbackBH) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      bhFallback.width = Math.max(1, Math.floor(w * dpr));
+      bhFallback.height = Math.max(1, Math.floor(h * dpr));
+      return;
+    }
+    const scaleMap = { lite: 0.62, balanced: 0.82, ultra: Math.min(window.devicePixelRatio || 1, 1.25) };
+    const s = scaleMap[bhState.quality] || 0.82;
+    bhCanvas.width = Math.max(1, Math.floor(w * s));
+    bhCanvas.height = Math.max(1, Math.floor(h * s));
+    if (gl) gl.viewport(0, 0, bhCanvas.width, bhCanvas.height);
+  }
+
+  function buildCameraBasis(camPos, target) {
+    // forward points from camPos to target, camera looks along -Z in shader
+    let fx = target[0] - camPos[0], fy = target[1] - camPos[1], fz = target[2] - camPos[2];
+    const fl = Math.hypot(fx, fy, fz) || 1;
+    fx /= fl; fy /= fl; fz /= fl;
+    // Slight cinematic roll for Interstellar-inspired poise
+    const roll = -0.14;
+    const upx = Math.sin(roll), upy = Math.cos(roll), upz = 0;
+    // right = forward x up
+    let rx = fy * upz - fz * upy;
+    let ry = fz * upx - fx * upz;
+    let rz = fx * upy - fy * upx;
+    const rl = Math.hypot(rx, ry, rz) || 1;
+    rx /= rl; ry /= rl; rz /= rl;
+    // trueUp = right x forward
+    const ux = ry * fz - rz * fy;
+    const uy = rz * fx - rx * fz;
+    const uz = rx * fy - ry * fx;
+    // column-major mat3: col0=right, col1=up, col2=-forward
+    return new Float32Array([
+      rx, ry, rz,
+      ux, uy, uz,
+      -fx, -fy, -fz
+    ]);
+  }
+
+  // Interactive camera orbit & zoom
+  let bhDragging = false;
+  let bhLastX = 0, bhLastY = 0;
+  const activeHeroCanvas = () => (useFallbackBH ? bhFallback : bhCanvas);
+
+  function bindHeroInteractions(el) {
+    el.addEventListener('pointerdown', (e) => {
+      bhDragging = true;
+      bhLastX = e.clientX;
+      bhLastY = e.clientY;
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!bhDragging) return;
+      const dx = e.clientX - bhLastX;
+      const dy = e.clientY - bhLastY;
+      bhLastX = e.clientX;
+      bhLastY = e.clientY;
+      bhState.targetYaw -= dx * 0.0055;
+      bhState.targetPitch = clamp(bhState.targetPitch + dy * 0.0045, -1.05, 1.05);
+    });
+    el.addEventListener('pointerup', (e) => {
+      bhDragging = false;
+      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+    el.addEventListener('pointercancel', () => { bhDragging = false; });
+    el.addEventListener('wheel', (e) => {
+      if (!e.ctrlKey && Math.abs(e.deltaY) < 40) return;
+      // Only hijack scroll wheel gently if zoomed or holding ctrl so page scroll stays natural
+      if (e.ctrlKey || e.shiftKey) {
+        e.preventDefault();
+        bhState.targetDist = clamp(bhState.targetDist + e.deltaY * 0.01, 1.15, 16.0);
+        bhState.dist = bhState.targetDist;
+        bhDistSlider.value = bhState.dist.toFixed(2);
+        updateBHReadouts();
+      }
+    }, { passive: false });
+  }
+  bindHeroInteractions(bhCanvas);
+  bindHeroInteractions(bhFallback);
+
+  // Canvas 2D fallback renderer (high-craft relativistic accretion disk if WebGL unavailable)
+  const fallbackStars = Array.from({ length: 240 }, () => ({
+    x: Math.random(), y: Math.random(), r: Math.random() * 1.4 + 0.3, a: Math.random() * 0.7 + 0.25
+  }));
+  function renderFallbackBH(time) {
+    const ctx = bhFallback.getContext('2d');
+    const w = bhFallback.width, h = bhFallback.height;
+    ctx.fillStyle = '#040509';
+    ctx.fillRect(0, 0, w, h);
+    fallbackStars.forEach(s => {
+      ctx.fillStyle = `rgba(220,232,255,${s.a * (0.75 + 0.25 * Math.sin(time * 0.8 + s.x * 20))})`;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    const cx = w * 0.54, cy = h * 0.46;
+    const base = Math.min(w, h) * 0.145 * (8 / clamp(bhState.dist, 4.2, 16));
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.14);
+    // Upper lensed arch
+    const gTop = ctx.createRadialGradient(0, -base * 0.18, base * 0.9, 0, -base * 0.18, base * 2.2);
+    gTop.addColorStop(0, `rgba(255,210,145,${0.85 * bhState.flux})`);
+    gTop.addColorStop(0.28, `rgba(244,140,48,${0.55 * bhState.flux})`);
+    gTop.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = gTop;
+    ctx.beginPath();
+    ctx.ellipse(0, -base * 0.1, base * 1.62, base * 1.48, 0, Math.PI, Math.PI * 2);
+    ctx.fill();
+    // Main disk
+    const gDisk = ctx.createLinearGradient(-base * 3.4, 0, base * 3.4, 0);
+    gDisk.addColorStop(0, 'rgba(130,190,255,0)');
+    gDisk.addColorStop(0.26, `rgba(255,214,158,${0.92 * bhState.flux})`);
+    gDisk.addColorStop(0.5, `rgba(255,244,225,${0.98 * bhState.flux})`);
+    gDisk.addColorStop(0.74, `rgba(220,104,36,${0.48 * bhState.flux})`);
+    gDisk.addColorStop(1, 'rgba(120,30,10,0)');
+    ctx.fillStyle = gDisk;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, base * 3.35, base * 0.34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Black hole shadow + photon ring
+    ctx.fillStyle = '#010103';
+    ctx.beginPath();
+    ctx.arc(0, 0, base, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(255,220,160,${0.85 * bhState.flux})`;
+    ctx.lineWidth = Math.max(1.5, base * 0.035);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  initWebGLBH();
+  resizeBH();
+  window.addEventListener('resize', resizeBH);
+  updateBHReadouts();
+
+  /* =========================================================
+     SECTION 1: 3D SPACETIME CURVATURE GRAVITY WELL
+     ========================================================= */
+  const wellCanvas = document.getElementById('well-canvas');
+  const wellCtx = wellCanvas.getContext('2d');
+  const wellSlider = document.getElementById('well-r-slider');
+  const wellPresets = {
+    earth:   { name: 'Earth (GPS Orbit)',     tag: 'Earth · 1.0 M⊕ · rₛ = 8.87 mm',       r: 9.8,  depth: 0.42, massNote: 'In Earth’s weak field, GPS satellites tick +45.7 μs/day faster from lower gravity alone.' },
+    sun:     { name: 'Sun Surface',           tag: 'Sun · 1.0 M☉ · rₛ = 2.95 km',          r: 7.4,  depth: 0.72, massNote: 'Solar light escapes a deeper well, losing ~2.12 parts per million in frequency (gravitational redshift).' },
+    neutron: { name: 'Neutron Star',          tag: 'Neutron Star · 1.4 M☉ · rₛ = 4.13 km', r: 3.1,  depth: 1.25, massNote: 'At roughly 3 Schwarzschild radii, surface clocks tick nearly 18% slower than clocks in deep space.' },
+    sgra:    { name: 'Sgr A*',                tag: 'Sgr A* · 4.15 × 10⁶ M☉',               r: 2.6,  depth: 1.65, massNote: '<strong>Photon sphere proximity:</strong> At <code>r = 1.5 r<sub>s</sub></code> light orbits in an unstable circle, and a local clock runs at just <strong>57.7%</strong> of distant cosmic time.' },
+    miller:  { name: 'Horizon Edge',          tag: 'Near Horizon · r = 1.06 rₛ',            r: 1.06, depth: 2.05, massNote: '<strong>Extreme dilation:</strong> Every single hour measured beside the horizon spans over <strong>4.2 hours</strong> for a distant civilization.' }
+  };
+
+  const wellState = {
+    r: 3.2,
+    depth: 1.55,
+    targetDepth: 1.55,
+    yaw: 0.55,
+    pitch: 0.54,
+    dragging: false,
+    lx: 0, ly: 0,
+    farTime: 0,
+    probeTime: 0,
+    orbitAngle: 0,
+    inView: true
+  };
+
+  function updateWellReadouts() {
+    const r = wellState.r;
+    const rate = Math.sqrt(Math.max(0.0005, 1 - 1 / r));
+    const vesc = Math.sqrt(1 / r);
+    const z = (1 / rate) - 1;
+    const daysLocal = 365.25 * rate;
+    const diffDays = daysLocal - 365.25;
+
+    document.getElementById('well-r-val').innerHTML = `${r.toFixed(2)} r<sub>s</sub>`;
+    document.getElementById('well-rate').textContent = rate.toFixed(4);
+    document.getElementById('well-rate-pct').textContent = `${((1 - rate) * 100).toFixed(1)}% slower than ∞`;
+    document.getElementById('well-vesc').textContent = `${vesc.toFixed(3)} c`;
+    document.getElementById('well-z').textContent = `z = ${z > 9 ? z.toFixed(1) : z.toFixed(3)}`;
+    document.getElementById('well-year').textContent = `${daysLocal.toFixed(1)} d`;
+    document.getElementById('well-diff').textContent = `${diffDays.toFixed(1)} days drift`;
+  }
+
+  wellSlider.addEventListener('input', () => {
+    wellState.r = parseFloat(wellSlider.value);
+    document.querySelectorAll('#well-presets .preset-btn').forEach(b => b.classList.remove('active'));
+    updateWellReadouts();
+  });
+
+  document.querySelectorAll('#well-presets .preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = wellPresets[btn.dataset.preset];
+      if (!p) return;
+      document.querySelectorAll('#well-presets .preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      wellState.r = p.r;
+      wellState.targetDepth = p.depth;
+      wellSlider.value = p.r.toFixed(2);
+      document.getElementById('well-preset-tag').textContent = p.tag;
+      document.getElementById('well-insight').innerHTML = p.massNote;
+      updateWellReadouts();
+    });
+  });
+
+  wellCanvas.addEventListener('pointerdown', (e) => {
+    wellState.dragging = true;
+    wellState.lx = e.clientX; wellState.ly = e.clientY;
+    wellCanvas.setPointerCapture(e.pointerId);
+  });
+  wellCanvas.addEventListener('pointermove', (e) => {
+    if (!wellState.dragging) return;
+    wellState.yaw += (e.clientX - wellState.lx) * 0.007;
+    wellState.pitch = clamp(wellState.pitch + (e.clientY - wellState.ly) * 0.006, 0.22, 1.18);
+    wellState.lx = e.clientX; wellState.ly = e.clientY;
+  });
+  wellCanvas.addEventListener('pointerup', () => wellState.dragging = false);
+  wellCanvas.addEventListener('pointercancel', () => wellState.dragging = false);
+
+  function resizeCanvasHiDPI(canvas) {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.floor(rect.width * dpr));
+    const h = Math.max(1, Math.floor(rect.height * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+    return { w, h, dpr };
+  }
+
+  function renderWell(dt, elapsed) {
+    if (!wellState.inView) return;
+    const { w, h, dpr } = resizeCanvasHiDPI(wellCanvas);
+    const ctx = wellCtx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle cosmic backdrop
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.42, 0, w * 0.5, h * 0.42, w * 0.72);
+    bg.addColorStop(0, '#101522');
+    bg.addColorStop(1, '#06080d');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    wellState.depth = lerp(wellState.depth, wellState.targetDepth, Math.min(1, dt * 4));
+    if (!wellState.dragging) wellState.yaw += dt * 0.085;
+
+    const rate = Math.sqrt(Math.max(0.001, 1 - 1 / wellState.r));
+    wellState.farTime += dt;
+    wellState.probeTime += dt * rate;
+    wellState.orbitAngle += dt * (1.8 / Math.pow(wellState.r, 1.05));
+
+    setClockHand('well-hand-far', wellState.farTime);
+    setClockHand('well-hand-probe', wellState.probeTime);
+    document.getElementById('well-clock-far').textContent = `${wellState.farTime.toFixed(2)} s`;
+    document.getElementById('well-clock-probe').textContent = `${wellState.probeTime.toFixed(2)} s`;
+
+    const cy = Math.cos(wellState.yaw), sy = Math.sin(wellState.yaw);
+    const cp = Math.cos(wellState.pitch), sp = Math.sin(wellState.pitch);
+    const fov = Math.min(w, h) * 1.12;
+    const camZ = 15.6;
+
+    function project(x, y, z) {
+      const rx = x * cy - z * sy;
+      const rz = x * sy + z * cy;
+      const ry = y * cp - rz * sp;
+      const rz2 = y * sp + rz * cp + camZ;
+      const s = fov / Math.max(2.0, rz2);
+      return { sx: w * 0.5 + rx * s, sy: h * 0.36 + ry * s, depth: rz2, s };
+    }
+
+    // Flamm paraboloid-inspired gravity funnel height function (positive y is downward on screen)
+    const wellY = (rad) => {
+      const rr = Math.max(rad, 0.85);
+      return wellState.depth * (4.1 / (rr * 0.72 + 0.55) - 0.32);
+    };
+
+    // Draw concentric latitude rings
+    const ringCount = 13;
+    const segs = 56;
+    for (let i = 1; i <= ringCount; i++) {
+      const rad = 0.95 + (i / ringCount) * 8.2;
+      const y = wellY(rad);
+      const t = i / ringCount;
+      ctx.beginPath();
+      for (let j = 0; j <= segs; j++) {
+        const a = (j / segs) * Math.PI * 2;
+        const p = project(Math.cos(a) * rad, y, Math.sin(a) * rad);
+        if (j === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.strokeStyle = t < 0.3
+        ? `rgba(244, 164, 66, ${(0.58 - t * 0.8).toFixed(3)})`
+        : `rgba(110, 175, 255, ${(0.12 + (1 - t) * 0.2).toFixed(3)})`;
+      ctx.lineWidth = (t < 0.28 ? 1.3 : 1.0) * dpr;
+      ctx.stroke();
+    }
+
+    // Draw radial meridian lines
+    const spokes = 20;
+    for (let s = 0; s < spokes; s++) {
+      const a = (s / spokes) * Math.PI * 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 26; i++) {
+        const rad = 0.95 + (i / 26) * 8.2;
+        const p = project(Math.cos(a) * rad, wellY(rad), Math.sin(a) * rad);
+        if (i === 0) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      const grad = ctx.createLinearGradient(w * 0.5, h * 0.72, w * 0.5, h * 0.16);
+      grad.addColorStop(0, 'rgba(244, 164, 66, 0.34)');
+      grad.addColorStop(0.65, 'rgba(110, 175, 255, 0.17)');
+      grad.addColorStop(1, 'rgba(110, 175, 255, 0.04)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 0.95 * dpr;
+      ctx.stroke();
+    }
+
+    // Animated bent light geodesics sweeping across the curvature well
+    for (let ray = 0; ray < 3; ray++) {
+      const offset = (ray - 1) * 1.9 + 0.02;
+      const pulsePhase = (elapsed * 0.55 + ray * 0.33) % 1;
+      ctx.beginPath();
+      const rayPts = [];
+      for (let k = -24; k <= 24; k++) {
+        const u = k / 24;
+        const baseX = u * 8.8;
+        const bend = Math.exp(-baseX * baseX * 0.14) * wellState.depth * (offset >= 0 ? -0.95 : 0.95) * (1.2 / (Math.abs(offset) + 0.7));
+        const z = offset + bend * 0.9;
+        const rad = Math.hypot(baseX, z);
+        const y = wellY(rad) - 0.18;
+        const p = project(baseX, y, z);
+        rayPts.push(p);
+        if (k === -24) ctx.moveTo(p.sx, p.sy);
+        else ctx.lineTo(p.sx, p.sy);
+      }
+      ctx.strokeStyle = 'rgba(255, 224, 150, 0.28)';
+      ctx.lineWidth = 1.2 * dpr;
+      ctx.stroke();
+
+      // Traveling photon packet
+      const idx = Math.min(rayPts.length - 1, Math.floor(pulsePhase * rayPts.length));
+      const pp = rayPts[idx];
+      ctx.beginPath();
+      ctx.arc(pp.sx, pp.sy, 2.8 * dpr, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffe5aa';
+      ctx.fill();
+    }
+
+    // Central mass sphere + horizon ring
+    const core = project(0, wellY(0.95) + 0.45, 0);
+    const coreR = Math.max(8 * dpr, core.s * 0.78);
+    const coreGlow = ctx.createRadialGradient(core.sx, core.sy, coreR * 0.4, core.sx, core.sy, coreR * 2.4);
+    coreGlow.addColorStop(0, 'rgba(244, 164, 66, 0.55)');
+    coreGlow.addColorStop(0.5, 'rgba(244, 130, 50, 0.12)');
+    coreGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = coreGlow;
+    ctx.beginPath();
+    ctx.arc(core.sx, core.sy, coreR * 2.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#050608';
+    ctx.strokeStyle = 'rgba(244, 164, 66, 0.9)';
+    ctx.lineWidth = 1.6 * dpr;
+    ctx.beginPath();
+    ctx.arc(core.sx, core.sy, coreR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Orbiting probe radius mapping
+    const visualR = clamp(1.15 + (wellState.r - 1.0) * 0.68, 1.15, 8.6);
+    const probeY = wellY(visualR);
+
+    // Probe orbital ring & fading trail
+    ctx.beginPath();
+    for (let j = 0; j <= 40; j++) {
+      const a = wellState.orbitAngle - (j / 40) * 1.45;
+      const p = project(Math.cos(a) * visualR, probeY - 0.12, Math.sin(a) * visualR);
+      if (j === 0) ctx.moveTo(p.sx, p.sy);
+      else ctx.lineTo(p.sx, p.sy);
+    }
+    ctx.strokeStyle = 'rgba(244, 164, 66, 0.68)';
+    ctx.lineWidth = 2.0 * dpr;
+    ctx.stroke();
+
+    const probeP = project(Math.cos(wellState.orbitAngle) * visualR, probeY - 0.12, Math.sin(wellState.orbitAngle) * visualR);
+    ctx.beginPath();
+    ctx.arc(probeP.sx, probeP.sy, 8 * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(244, 164, 66, 0.25)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(probeP.sx, probeP.sy, 4.2 * dpr, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff0cf';
+    ctx.fill();
+
+    // Small label next to probe
+    ctx.font = `${11 * dpr}px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;
+    ctx.fillStyle = 'rgba(255, 224, 166, 0.9)';
+    ctx.fillText(`dτ/dt = ${rate.toFixed(3)}`, probeP.sx + 10 * dpr, probeP.sy - 8 * dpr);
+  }
+
+  updateWellReadouts();
+
+  /* =========================================================
+     SECTION 2: SPECIAL RELATIVITY STARFIELD + LIGHT-CLOCK LAB
+     ========================================================= */
+  const starCanvas = document.getElementById('starfield-canvas');
+  const starCtx = starCanvas.getContext('2d');
+  const lcCanvas = document.getElementById('lightclock-canvas');
+  const lcCtx = lcCanvas.getContext('2d');
+  const velSlider = document.getElementById('vel-slider');
+
+  const velState = {
+    v: 0.80,
+    starTime: 0,
+    lcTime: 0,
+    inView: true
+  };
+
+  // Seed 3D directions uniformly on a sphere for relativistic aberration starfield
+  const relStars = Array.from({ length: 340 }, () => {
+    const z = Math.random() * 2 - 1;
+    const phi = Math.random() * Math.PI * 2;
+    const sinT = Math.sqrt(1 - z * z);
+    return {
+      dx: sinT * Math.cos(phi),
+      dy: sinT * Math.sin(phi),
+      dz: z,
+      mag: Math.pow(Math.random(), 2.2) * 0.9 + 0.35,
+      baseHue: Math.random(),
+      // progress depth for subtle fly-by motion feel
+      phase: Math.random()
+    };
+  });
+
+  function updateVelReadouts() {
+    const b = clamp(velState.v, 0, 0.9999);
+    const gamma = 1 / Math.sqrt(1 - b * b);
+    const rate = 1 / gamma;
+    const dopplerAhead = Math.sqrt((1 + b) / (1 - b));
+    const ke = gamma - 1;
+
+    document.getElementById('vel-val').textContent = `${b.toFixed(3)} c`;
+    document.getElementById('vel-gamma').textContent = `${gamma >= 10 ? gamma.toFixed(1) : gamma.toFixed(3)}×`;
+    document.getElementById('vel-rate').textContent = `${rate.toFixed(3)}×`;
+    document.getElementById('vel-length').textContent = `${(rate * 100).toFixed(1)}%`;
+    document.getElementById('vel-kms').textContent = Math.round(b * C_KMS).toLocaleString();
+    document.getElementById('vel-ke').textContent = `${ke >= 10 ? ke.toFixed(1) : ke.toFixed(3)} mc²`;
+    document.getElementById('vel-ke-bar').style.width = `${clamp((Math.log10(ke + 1) / 1.35) * 100, 2, 100)}%`;
+    document.getElementById('doppler-tag').textContent = `Ahead λ × ${(1 / dopplerAhead).toFixed(2)} (blueshift)`;
+    document.getElementById('length-tag').textContent = `Ship Length: ${(rate * 100).toFixed(1)}% L₀`;
+
+    const ins = document.getElementById('vel-insight');
+    if (b < 0.05) {
+      ins.innerHTML = 'At rest relative to Earth, photons bounce straight up and down in both frames. <strong>Both clocks agree perfectly.</strong>';
+    } else {
+      ins.innerHTML = `At <strong>${b.toFixed(3)}c</strong>, the moving photon travels <strong>${gamma.toFixed(2)}×</strong> farther between mirrors from Earth's perspective. Ten years on Earth feel like just <strong>${(10 * rate).toFixed(2)} years</strong> aboard the ship.`;
+    }
+  }
+
+  velSlider.addEventListener('input', () => {
+    velState.v = parseFloat(velSlider.value);
+    document.querySelectorAll('#vel-presets .preset-btn').forEach(b => b.classList.remove('active'));
+    updateVelReadouts();
+  });
+  document.querySelectorAll('#vel-presets .preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#vel-presets .preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      velState.v = parseFloat(btn.dataset.v);
+      velSlider.value = velState.v.toFixed(3);
+      updateVelReadouts();
+    });
+  });
+
+  function wavelengthShiftColor(doppler, baseHue) {
+    // doppler > 1 => blueshift toward ice-cyan / violet-white; < 1 => redshift toward deep amber-red
+    const t = clamp((Math.log(doppler) + 1.4) / 2.8, 0, 1);
+    if (t > 0.5) {
+      const k = (t - 0.5) * 2;
+      const r = Math.round(lerp(245, 130, k));
+      const g = Math.round(lerp(240, 212, k));
+      const b = Math.round(lerp(225, 255, k));
+      return `rgb(${r},${g},${b})`;
+    } else {
+      const k = t * 2;
+      const r = Math.round(lerp(235, 245, k));
+      const g = Math.round(lerp(82, 240, k));
+      const b = Math.round(lerp(56, 225, k));
+      return `rgb(${r},${g},${b})`;
+    }
+  }
+
+  function renderVelocityLab(dt) {
+    if (!velState.inView) return;
+    const b = clamp(velState.v, 0, 0.997);
+    const gamma = 1 / Math.sqrt(1 - b * b);
+
+    /* ---- 1. Relativistic Aberration Starfield ---- */
+    const sD = resizeCanvasHiDPI(starCanvas);
+    const sw = sD.w, sh = sD.h, sdpr = sD.dpr;
+    starCtx.setTransform(1, 0, 0, 1, 0, 0);
+    starCtx.fillStyle = '#04060b';
+    starCtx.fillRect(0, 0, sw, sh);
+
+    // Subtle forward relativistic searchlight glow
+    const fwdGlow = starCtx.createRadialGradient(sw * 0.5, sh * 0.5, 0, sw * 0.5, sh * 0.5, Math.min(sw, sh) * (0.28 + b * 0.16));
+    fwdGlow.addColorStop(0, `rgba(110, 196, 255, ${0.04 + b * 0.19})`);
+    fwdGlow.addColorStop(0.45, `rgba(80, 135, 220, ${0.01 + b * 0.05})`);
+    fwdGlow.addColorStop(1, 'rgba(0,0,0,0)');
+    starCtx.fillStyle = fwdGlow;
+    starCtx.fillRect(0, 0, sw, sh);
+
+    velState.starTime += dt * (0.18 + b * 1.45);
+    const cx = sw * 0.5, cy = sh * 0.5;
+    const focal = Math.min(sw, sh) * 0.72;
+
+    for (let i = 0; i < relStars.length; i++) {
+      const s = relStars[i];
+      // Exact Lorentz relativistic aberration of incoming starlight:
+      // cos(θ') = (cos θ + β) / (1 + β cos θ)
+      const denom = 1 + b * s.dz;
+      const adz = (s.dz + b) / denom;
+      const perpScale = Math.sqrt(1 - b * b) / denom;
+      const adx = s.dx * perpScale;
+      const ady = s.dy * perpScale;
+
+      if (adz <= 0.08) continue; // behind camera viewport
+
+      // Relativistic Doppler factor for approaching starlight
+      const doppler = gamma * (1 + b * s.dz);
+      const col = wavelengthShiftColor(doppler, s.baseHue);
+
+      // Gentle streaming perspective warp based on travel speed
+      const stream = (s.phase + velState.starTime * (0.16 + 0.25 * s.mag)) % 1;
+      const depthScale = 0.65 + stream * 0.9;
+      const px = cx + (adx / adz) * focal * depthScale;
+      const py = cy + (ady / adz) * focal * depthScale;
+
+      if (px < -40 || px > sw + 40 || py < -40 || py > sh + 40) continue;
+
+      const bright = clamp(s.mag * (0.55 + 0.45 * Math.min(doppler, 2.2)) * Math.sin(stream * Math.PI), 0.1, 1.0);
+      const streak = b * 24 * s.mag * sdpr * (1.0 - adz * 0.55);
+
+      starCtx.globalAlpha = bright;
+      if (streak > 1.8) {
+        const dxN = px - cx, dyN = py - cy;
+        const dL = Math.hypot(dxN, dyN) || 1;
+        starCtx.strokeStyle = col;
+        starCtx.lineWidth = (0.9 + s.mag * 0.9) * sdpr;
+        starCtx.beginPath();
+        starCtx.moveTo(px - (dxN / dL) * streak, py - (dyN / dL) * streak);
+        starCtx.lineTo(px, py);
+        starCtx.stroke();
+      } else {
+        starCtx.fillStyle = col;
+        starCtx.beginPath();
+        starCtx.arc(px, py, (0.8 + s.mag * 1.15) * sdpr, 0, Math.PI * 2);
+        starCtx.fill();
+      }
+    }
+    starCtx.globalAlpha = 1;
+
+    // Reticle center
+    starCtx.strokeStyle = 'rgba(255,255,255,0.16)';
+    starCtx.lineWidth = 1 * sdpr;
+    starCtx.beginPath();
+    starCtx.arc(cx, cy, 18 * sdpr, 0, Math.PI * 2);
+    starCtx.stroke();
+    starCtx.beginPath();
+    starCtx.moveTo(cx - 26 * sdpr, cy); starCtx.lineTo(cx - 12 * sdpr, cy);
+    starCtx.moveTo(cx + 12 * sdpr, cy); starCtx.lineTo(cx + 26 * sdpr, cy);
+    starCtx.stroke();
+
+    /* ---- 2. Twin Light-Clock Chambers + Length-Contracted Ship ---- */
+    const lD = resizeCanvasHiDPI(lcCanvas);
+    const lw = lD.w, lh = lD.h, ldpr = lD.dpr;
+    lcCtx.setTransform(1, 0, 0, 1, 0, 0);
+    lcCtx.fillStyle = '#070a10';
+    lcCtx.fillRect(0, 0, lw, lh);
+
+    velState.lcTime += dt * 0.72; // Earth-frame coordinate seconds
+
+    const padX = 28 * ldpr;
+    const midX = lw * 0.30;
+    const topY = lh * 0.24;
+    const botY = lh * 0.78;
+    const chamberH = botY - topY;
+    const mono = getComputedStyle(document.documentElement).getPropertyValue('--mono');
+
+    // Divider line
+    lcCtx.strokeStyle = 'rgba(255,255,255,0.08)';
+    lcCtx.lineWidth = 1 * ldpr;
+    lcCtx.beginPath();
+    lcCtx.moveTo(midX, 18 * ldpr);
+    lcCtx.lineTo(midX, lh - 18 * ldpr);
+    lcCtx.stroke();
+
+    // Left: Stationary Clock (Earth Frame)
+    const sx = midX * 0.5;
+    const mW = Math.min(54 * ldpr, midX * 0.42);
+    const tEarth = velState.lcTime;
+    const earthBounce = 1 - Math.abs((tEarth % 2) - 1); // 0..1..0
+    const earthTicks = Math.floor(tEarth);
+
+    lcCtx.strokeStyle = 'rgba(238,241,247,0.5)';
+    lcCtx.lineWidth = 2.5 * ldpr;
+    lcCtx.beginPath();
+    lcCtx.moveTo(sx - mW * 0.5, topY); lcCtx.lineTo(sx + mW * 0.5, topY);
+    lcCtx.moveTo(sx - mW * 0.5, botY); lcCtx.lineTo(sx + mW * 0.5, botY);
+    lcCtx.stroke();
+
+    // Vertical photon track
+    lcCtx.setLineDash([4 * ldpr, 5 * ldpr]);
+    lcCtx.strokeStyle = 'rgba(238,241,247,0.2)';
+    lcCtx.lineWidth = 1.2 * ldpr;
+    lcCtx.beginPath();
+    lcCtx.moveTo(sx, topY); lcCtx.lineTo(sx, botY);
+    lcCtx.stroke();
+    lcCtx.setLineDash([]);
+
+    const ey = botY - earthBounce * chamberH;
+    lcCtx.fillStyle = '#eef1f7';
+    lcCtx.beginPath();
+    lcCtx.arc(sx, ey, 4.5 * ldpr, 0, Math.PI * 2);
+    lcCtx.fill();
+
+    lcCtx.font = `${11 * ldpr}px ${mono}`;
+    lcCtx.fillStyle = 'rgba(238,241,247,0.75)';
+    lcCtx.textAlign = 'center';
+    lcCtx.fillText(`EARTH: ${earthTicks} ${earthTicks === 1 ? 'tick' : 'ticks'}`, sx, lh - 14 * ldpr);
+
+    // Right: Moving Light-Clock tracing diagonal hypotenuse path
+    const rxStart = midX + 28 * ldpr;
+    const rxEnd = lw - padX;
+    const rSpan = Math.max(80 * ldpr, rxEnd - rxStart);
+    const tShip = velState.lcTime / gamma;
+    const shipBounce = 1 - Math.abs((tShip % 2) - 1);
+    const shipTicks = Math.floor(tShip);
+
+    // Diagonal zigzag background trace
+    const cyclePhase = (velState.lcTime * (0.28 + b * 0.52)) % 1;
+    const shipX = rxStart + rSpan * (0.14 + 0.72 * cyclePhase);
+    const halfSeg = Math.max(16 * ldpr, b * chamberH * 0.92);
+
+    // Show ghost zigzag path showing hypotenuse c*t > vertical L
+    lcCtx.beginPath();
+    const zigPts = 6;
+    const zigStart = rxStart + 16 * ldpr;
+    const zigStep = (rSpan - 32 * ldpr) / zigPts;
+    for (let z = 0; z <= zigPts; z++) {
+      const px = zigStart + z * zigStep;
+      const py = z % 2 === 0 ? botY : topY;
+      if (z === 0) lcCtx.moveTo(px, py);
+      else lcCtx.lineTo(px, py);
+    }
+    lcCtx.strokeStyle = b > 0.02 ? 'rgba(110, 196, 255, 0.28)' : 'rgba(110,196,255,0.08)';
+    lcCtx.lineWidth = 1.4 * ldpr;
+    lcCtx.stroke();
+
+    // Moving contracted spacecraft silhouette around the clock
+    const restLen = 68 * ldpr;
+    const contLen = Math.max(10 * ldpr, restLen / gamma);
+    lcCtx.fillStyle = 'rgba(110, 196, 255, 0.07)';
+    lcCtx.strokeStyle = 'rgba(110, 196, 255, 0.42)';
+    lcCtx.lineWidth = 1.2 * ldpr;
+    lcCtx.beginPath();
+    lcCtx.roundRect(shipX - contLen * 0.5, topY - 12 * ldpr, contLen, chamberH + 24 * ldpr, 8 * ldpr);
+    lcCtx.fill();
+    lcCtx.stroke();
+
+    // Mirrors inside moving ship
+    const mW2 = Math.max(10 * ldpr, 44 * ldpr / Math.min(gamma, 2.8));
+    lcCtx.strokeStyle = '#6ec4ff';
+    lcCtx.lineWidth = 2.5 * ldpr;
+    lcCtx.beginPath();
+    lcCtx.moveTo(shipX - mW2 * 0.5, topY); lcCtx.lineTo(shipX + mW2 * 0.5, topY);
+    lcCtx.moveTo(shipX - mW2 * 0.5, botY); lcCtx.lineTo(shipX + mW2 * 0.5, botY);
+    lcCtx.stroke();
+
+    // Moving photon
+    const my = botY - shipBounce * chamberH;
+    const glow = lcCtx.createRadialGradient(shipX, my, 1, shipX, my, 13 * ldpr);
+    glow.addColorStop(0, '#c8e9ff');
+    glow.addColorStop(0.4, 'rgba(110,196,255,0.55)');
+    glow.addColorStop(1, 'rgba(110,196,255,0)');
+    lcCtx.fillStyle = glow;
+    lcCtx.beginPath();
+    lcCtx.arc(shipX, my, 13 * ldpr, 0, Math.PI * 2);
+    lcCtx.fill();
+    lcCtx.fillStyle = '#e8f7ff';
+    lcCtx.beginPath();
+    lcCtx.arc(shipX, my, 4.2 * ldpr, 0, Math.PI * 2);
+    lcCtx.fill();
+
+    // Label
+    lcCtx.fillStyle = '#6ec4ff';
+    lcCtx.fillText(`SHIP (γ=${gamma.toFixed(2)}): ${shipTicks} ${shipTicks === 1 ? 'tick' : 'ticks'}`, rxStart + rSpan * 0.5, lh - 14 * ldpr);
+    lcCtx.textAlign = 'left';
+  }
+
+  updateVelReadouts();
+
+  /* =========================================================
+     SECTION 3: TWIN PARADOX MINKOWSKI SPACETIME DIAGRAM
+     ========================================================= */
+  const minkCanvas = document.getElementById('minkowski-canvas');
+  const minkCtx = minkCanvas.getContext('2d');
+  const twinPlayBtn = document.getElementById('twin-play');
+  const twinResetBtn = document.getElementById('twin-reset');
+  const twinScrub = document.getElementById('twin-scrub');
+  const twinVSlider = document.getElementById('twin-v');
+  const twinDSlider = document.getElementById('twin-d');
+
+  const twinState = {
+    v: 0.80,
+    d: 4.0,
+    progress: 0,
+    playing: true,
+    inView: true
+  };
+
+  function updateTwinStatic() {
+    const tHalf = twinState.d / twinState.v;
+    const tTotal = 2 * tHalf;
+    const gamma = 1 / Math.sqrt(1 - twinState.v * twinState.v);
+    const tauTotal = tTotal / gamma;
+    document.getElementById('twin-v-val').textContent = `${twinState.v.toFixed(2)} c`;
+    document.getElementById('twin-d-val').textContent = `${twinState.d.toFixed(1)} ly`;
+    document.getElementById('twin-total-earth').textContent = `${tTotal.toFixed(2)} yrs`;
+    document.getElementById('twin-gap').textContent = `${(tTotal - tauTotal).toFixed(2)} yrs`;
+  }
+
+  twinPlayBtn.addEventListener('click', () => {
+    twinState.playing = !twinState.playing;
+    twinPlayBtn.textContent = twinState.playing ? 'Pause' : 'Play';
+  });
+  twinResetBtn.addEventListener('click', () => {
+    twinState.progress = 0;
+    twinScrub.value = '0';
+    twinState.playing = true;
+    twinPlayBtn.textContent = 'Pause';
+  });
+  twinScrub.addEventListener('input', () => {
+    twinState.progress = parseFloat(twinScrub.value);
+    twinState.playing = false;
+    twinPlayBtn.textContent = 'Play';
+  });
+  twinVSlider.addEventListener('input', () => {
+    twinState.v = parseFloat(twinVSlider.value);
+    updateTwinStatic();
+  });
+  twinDSlider.addEventListener('input', () => {
+    twinState.d = parseFloat(twinDSlider.value);
+    updateTwinStatic();
+  });
+
+  function renderMinkowski(dt) {
+    if (!twinState.inView) return;
+    if (twinState.playing) {
+      twinState.progress += dt * 0.085;
+      if (twinState.progress >= 1) twinState.progress = 0;
+      twinScrub.value = twinState.progress.toFixed(3);
+    }
+
+    const { w, h, dpr } = resizeCanvasHiDPI(minkCanvas);
+    const ctx = minkCtx;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = '#07090f';
+    ctx.fillRect(0, 0, w, h);
+
+    const v = twinState.v;
+    const d = twinState.d;
+    const tHalf = d / v;
+    const tTotal = 2 * tHalf;
+    const gamma = 1 / Math.sqrt(1 - v * v);
+    const tauHalf = tHalf / gamma;
+    const tauTotal = tTotal / gamma;
+    const mono = getComputedStyle(document.documentElement).getPropertyValue('--mono');
+
+    const padL = 62 * dpr, padR = 32 * dpr, padT = 38 * dpr, padB = 46 * dpr;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const maxX = Math.max(d * 1.18, tHalf * 0.65);
+
+    const toSX = (x) => padL + (x / maxX) * plotW;
+    const toSY = (t) => padT + plotH - (t / (tTotal * 1.04)) * plotH;
+
+    // Subtle grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1 * dpr;
+    const xStep = maxX > 8 ? 2 : 1;
+    for (let x = 0; x <= Math.ceil(maxX); x += xStep) {
+      const sx = toSX(x);
+      ctx.beginPath(); ctx.moveTo(sx, padT); ctx.lineTo(sx, padT + plotH); ctx.stroke();
+      ctx.fillStyle = 'rgba(139,149,168,0.65)';
+      ctx.font = `${10 * dpr}px ${mono}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${x}`, sx, padT + plotH + 16 * dpr);
+    }
+    const tStep = tTotal > 18 ? 4 : tTotal > 10 ? 2 : 1;
+    for (let t = 0; t <= Math.ceil(tTotal); t += tStep) {
+      const sy = toSY(t);
+      ctx.beginPath(); ctx.moveTo(padL, sy); ctx.lineTo(padL + plotW, sy); ctx.stroke();
+      ctx.fillStyle = 'rgba(139,149,168,0.65)';
+      ctx.textAlign = 'right';
+      ctx.fillText(`${t}`, padL - 10 * dpr, sy + 3 * dpr);
+    }
+
+    // Axis labels
+    ctx.fillStyle = 'rgba(238,241,247,0.7)';
+    ctx.font = `${11 * dpr}px ${mono}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('Space x (light-years)', padL + plotW * 0.5, h - 10 * dpr);
+    ctx.save();
+    ctx.translate(18 * dpr, padT + plotH * 0.5);
+    ctx.rotate(-Math.PI * 0.5);
+    ctx.fillText('Time ct (years)', 0, 0);
+    ctx.restore();
+
+    // Light cone from origin (45° slope x = t)
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, padT, plotW, plotH);
+    ctx.clip();
+
+    ctx.setLineDash([5 * dpr, 5 * dpr]);
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+    ctx.lineWidth = 1.2 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(toSX(0), toSY(0));
+    ctx.lineTo(toSX(tTotal), toSY(tTotal));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Annual radio light pulses sent from Earth to Ship
+    for (let ty = 1; ty < tTotal; ty += 1) {
+      // Intersect x = t - ty with ship worldline
+      let hitT = null, hitX = null;
+      const tOut = ty / (1 - v);
+      if (tOut <= tHalf) {
+        hitT = tOut; hitX = v * tOut;
+      } else {
+        const tIn = (ty + 2 * d) / (1 + v);
+        if (tIn >= tHalf && tIn <= tTotal) { hitT = tIn; hitX = 2 * d - v * tIn; }
+      }
+      if (hitT !== null) {
+        ctx.strokeStyle = 'rgba(238,241,247,0.11)';
+        ctx.lineWidth = 0.9 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(toSX(0), toSY(ty));
+        ctx.lineTo(toSX(hitX), toSY(hitT));
+        ctx.stroke();
+      }
+    }
+
+    // Annual radio pulses from Ship to Earth
+    for (let tau = 1; tau < tauTotal; tau += 1) {
+      let sx, st;
+      if (tau <= tauHalf) {
+        st = tau * gamma; sx = v * st;
+      } else {
+        st = tHalf + (tau - tauHalf) * gamma; sx = d - v * (st - tHalf);
+      }
+      const arrive = st + sx;
+      if (arrive <= tTotal * 1.05) {
+        ctx.strokeStyle = 'rgba(244,164,66,0.15)';
+        ctx.lineWidth = 0.9 * dpr;
+        ctx.beginPath();
+        ctx.moveTo(toSX(sx), toSY(st));
+        ctx.lineTo(toSX(0), toSY(arrive));
+        ctx.stroke();
+      }
+    }
+
+    // Full Earth worldline (x = 0)
+    ctx.strokeStyle = 'rgba(238,241,247,0.28)';
+    ctx.lineWidth = 2.4 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(toSX(0), toSY(0));
+    ctx.lineTo(toSX(0), toSY(tTotal));
+    ctx.stroke();
+
+    // Full Ship worldline
+    ctx.strokeStyle = 'rgba(244,164,66,0.28)';
+    ctx.lineWidth = 2.4 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(toSX(0), toSY(0));
+    ctx.lineTo(toSX(d), toSY(tHalf));
+    ctx.lineTo(toSX(0), toSY(tTotal));
+    ctx.stroke();
+
+    // Current mission instant
+    const p = twinState.progress;
+    const curT = p * tTotal;
+    const isOutbound = p <= 0.5;
+    const curX = isOutbound ? v * curT : d - v * (curT - tHalf);
+    const curTau = curT / gamma;
+
+    // Instantaneous Plane of Simultaneity (smooth dramatic tilt flip around turnaround)
+    const flipWidth = 0.045;
+    let effV = isOutbound ? v : -v;
+    if (Math.abs(p - 0.5) < flipWidth) {
+      const k = (p - (0.5 - flipWidth)) / (2 * flipWidth); // 0..1
+      effV = lerp(v, -v, k * k * (3 - 2 * k));
+    }
+    const earthSimultT = clamp(curT - effV * curX, 0, tTotal);
+
+    // Highlight gap swept during turnaround
+    if (Math.abs(p - 0.5) < 0.09 || p > 0.5) {
+      const tLow = tHalf - v * d;
+      const tHigh = tHalf + v * d;
+      ctx.fillStyle = 'rgba(110, 196, 255, 0.08)';
+      ctx.beginPath();
+      ctx.moveTo(toSX(d), toSY(tHalf));
+      ctx.lineTo(toSX(0), toSY(tLow));
+      ctx.lineTo(toSX(0), toSY(Math.min(tHigh, p > 0.5 ? tHigh : earthSimultT)));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Active plane of simultaneity line
+    ctx.setLineDash([6 * dpr, 4 * dpr]);
+    ctx.strokeStyle = 'rgba(110, 196, 255, 0.88)';
+    ctx.lineWidth = 1.6 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(toSX(0), toSY(earthSimultT));
+    ctx.lineTo(toSX(curX), toSY(curT));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Earth simultaneous marker
+    ctx.fillStyle = '#6ec4ff';
+    ctx.beginPath();
+    ctx.arc(toSX(0), toSY(earthSimultT), 4.2 * dpr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Active traversed Earth worldline
+    ctx.strokeStyle = '#eef1f7';
+    ctx.lineWidth = 3.2 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(toSX(0), toSY(0));
+    ctx.lineTo(toSX(0), toSY(curT));
+    ctx.stroke();
+
+    // Active traversed Ship worldline
+    ctx.strokeStyle = '#f4a442';
+    ctx.lineWidth = 3.2 * dpr;
+    ctx.beginPath();
+    ctx.moveTo(toSX(0), toSY(0));
+    if (isOutbound) {
+      ctx.lineTo(toSX(curX), toSY(curT));
+    } else {
+      ctx.lineTo(toSX(d), toSY(tHalf));
+      ctx.lineTo(toSX(curX), toSY(curT));
+    }
+    ctx.stroke();
+
+    // Turnaround node
+    ctx.fillStyle = 'rgba(244,164,66,0.35)';
+    ctx.beginPath(); ctx.arc(toSX(d), toSY(tHalf), 6 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#eef1f7';
+    ctx.font = `${10.5 * dpr}px ${mono}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('Turnaround', toSX(d) - 68 * dpr, toSY(tHalf) - 10 * dpr);
+
+    // Moving markers
+    ctx.fillStyle = '#eef1f7';
+    ctx.beginPath(); ctx.arc(toSX(0), toSY(curT), 5.2 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f4a442';
+    ctx.beginPath(); ctx.arc(toSX(curX), toSY(curT), 5.5 * dpr, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#07090f'; ctx.lineWidth = 1.5 * dpr; ctx.stroke();
+
+    // Simultaneity note near Earth
+    ctx.fillStyle = '#6ec4ff';
+    ctx.font = `${10.5 * dpr}px ${mono}`;
+    ctx.textAlign = 'left';
+    const labelY = earthSimultT < 0.85 ? toSY(earthSimultT) - 22 * dpr : toSY(earthSimultT) - 8 * dpr;
+    ctx.fillText(`"Now" on Earth: ${earthSimultT.toFixed(1)}y`, toSX(0) + 12 * dpr, labelY);
+
+    ctx.restore();
+
+    // Readouts
+    document.getElementById('twin-pct').textContent = `${Math.round(p * 100)}%`;
+    document.getElementById('twin-age-earth').textContent = `${(25 + curT).toFixed(2)} yrs`;
+    document.getElementById('twin-age-ship').textContent = `${(25 + curTau).toFixed(2)} yrs`;
+    document.getElementById('twin-elapsed-earth').textContent = `+${curT.toFixed(2)} yrs elapsed`;
+    document.getElementById('twin-elapsed-ship').textContent = `+${curTau.toFixed(2)} yrs elapsed`;
+    document.getElementById('twin-phase-tag').textContent =
+      Math.abs(p - 0.5) < flipWidth ? 'Turnaround Acceleration' :
+      isOutbound ? 'Outbound Cruise' : 'Return Cruise';
+  }
+
+  updateTwinStatic();
+
+  /* =========================================================
+     INTERSECTION OBSERVER (PAUSE OFFSCREEN HEAVY WORK)
+     ========================================================= */
+  if ('IntersectionObserver' in window) {
+    const obs = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.target.id === 'top') bhState.inView = e.isIntersecting;
+        if (e.target.id === 'gravity-well') wellState.inView = e.isIntersecting;
+        if (e.target.id === 'velocity-lab') velState.inView = e.isIntersecting;
+        if (e.target.id === 'twin-paradox') twinState.inView = e.isIntersecting;
+      }
+    }, { rootMargin: '0px' });
+    ['top', 'gravity-well', 'velocity-lab', 'twin-paradox'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) obs.observe(el);
+    });
+  }
+
+  /* =========================================================
+     MAIN ANIMATION LOOP
+     ========================================================= */
+  let prevTS = performance.now();
+  let startTS = prevTS;
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.05, (now - prevTS) * 0.001);
+    prevTS = now;
+    const elapsed = (now - startTS) * 0.001;
+
+    // Hero clocks & audio pulse
+    const factor = Math.sqrt(Math.max(0.001, 1 - 1 / clamp(bhState.dist, 1.001, 20)));
+    bhState.farTime += dt;
+    bhState.nearTime += dt * factor;
+
+    setClockHand('hero-hand-far', bhState.farTime);
+    setClockHand('hero-hand-near', bhState.nearTime);
+    document.getElementById('hero-time-far').textContent = formatMMSS(bhState.farTime);
+    document.getElementById('hero-time-near').textContent = formatMMSS(bhState.nearTime);
+
+    const ft = Math.floor(bhState.farTime);
+    const nt = Math.floor(bhState.nearTime);
+    if (ft !== lastFarTick) { lastFarTick = ft; playTick(880, 0.032, 0.04); }
+    if (nt !== lastNearTick) { lastNearTick = nt; playTick(360 + factor * 180, 0.048, 0.075); }
+
+    // Hero Black Hole
+    if (bhState.inView) {
+      if (!bhDragging) bhState.targetYaw += dt * 0.035;
+      bhState.yaw = lerp(bhState.yaw, bhState.targetYaw, Math.min(1, dt * 6));
+      bhState.pitch = lerp(bhState.pitch, bhState.targetPitch, Math.min(1, dt * 6));
+
+      if (useFallbackBH) {
+        renderFallbackBH(elapsed);
+      } else if (gl && bhProgram) {
+        // Panoramic relativistic framing keeps entire accretion disk & lensing arches visible
+        const camR = 11.4 + bhState.dist * 1.12;
+        const cp = Math.cos(bhState.pitch), sp = Math.sin(bhState.pitch);
+        const cy = Math.cos(bhState.yaw), sy = Math.sin(bhState.yaw);
+        const camPos = [camR * cp * sy, camR * sp, camR * cp * cy];
+        // Frame black hole gracefully right of hero headline on desktop
+        const lookOffset = window.innerWidth > 900 ? -1.85 : 0.0;
+        const rightX = Math.cos(bhState.yaw), rightZ = -Math.sin(bhState.yaw);
+        const target = [rightX * lookOffset, -0.45, rightZ * lookOffset];
+        const camMat = buildCameraBasis(camPos, target);
+
+        const steps = bhState.quality === 'lite' ? 74 : bhState.quality === 'ultra' ? 116 : 92;
+        gl.uniform2f(bhUniforms.uRes, bhCanvas.width, bhCanvas.height);
+        gl.uniform1f(bhUniforms.uTime, elapsed);
+        gl.uniform3f(bhUniforms.uCamPos, camPos[0], camPos[1], camPos[2]);
+        gl.uniformMatrix3fv(bhUniforms.uCamMat, false, camMat);
+        gl.uniform1f(bhUniforms.uFlux, bhState.flux);
+        gl.uniform1f(bhUniforms.uSpin, bhState.spin);
+        gl.uniform1f(bhUniforms.uSteps, steps);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    }
+
+    // Secondary simulations
+    renderWell(dt, elapsed);
+    renderVelocityLab(dt);
+    renderMinkowski(dt);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
